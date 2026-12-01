@@ -3,7 +3,7 @@
    Caches Hub shell, icons, fonts, and all available inverter simulator pages.
    ============================================================================ */
 
-const CACHE_NAME = 'inverter-hub-pwa-v1.2.0';
+const CACHE_NAME = 'inverter-hub-pwa-v1.3.0';
 
 const CORE_ASSETS = [
   './',
