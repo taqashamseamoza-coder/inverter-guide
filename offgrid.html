@@ -1,0 +1,1415 @@
+﻿<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ئینڤێرتەرەکان" />
+  <meta name="theme-color" content="#0c4a6e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <title>سیمولەیتەر و ڕێبەری تەواوی Off-Grid Inverter V1.1 (٤٣ ڕێکخستن: 01 تا 43)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #071220;
+      --panel-dark: #0e1e33;
+      --border-soft: rgba(148, 163, 184, 0.2);
+      --sky: #38bdf8;
+      --sky-deep: #0284c7;
+      --lcd-bg: #08385c;
+      --lcd-glow: #7dd3fc;
+      --lcd-bright: #e0f2fe;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #103254 0%, #071220 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 22, 38, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 12px;
+    }
+    .top-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-block { display: flex; align-items: center; gap: 10px; }
+    .brand-pill {
+      background: linear-gradient(135deg, #0369a1, #38bdf8);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 6px 11px;
+      border-radius: 9px;
+      direction: ltr;
+    }
+    .brand-block h1 { font-size: 1.04rem; font-weight: 800; color: #fff; }
+    .brand-block p { font-size: 0.76rem; color: var(--text-muted); }
+
+    .header-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .pill-btn.primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #7dd3fc; color: #fff; }
+    .pill-btn.preset { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; }
+
+    .main-wrap {
+      max-width: 1080px;
+      margin: 18px auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Simulation Controls */
+    .sim-strip {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(14, 30, 51, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sim-grp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .sim-lbl { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+    .sim-chip {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .sim-chip.on { background: rgba(14, 165, 233, 0.25); border-color: #38bdf8; color: #e0f2fe; }
+    .sim-chip.warn { background: rgba(239, 68, 68, 0.25); border-color: #f87171; color: #fecaca; }
+
+    /* ========================================================================
+       PHYSICAL OFF-GRID V1.1 INVERTER FACEPLATE & BACKLIT BLUE LCD
+       ======================================================================== */
+    .og-chassis {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(170deg, #ffffff 0%, #f0f7ff 52%, #e0edf8 100%);
+      border-radius: 26px;
+      border: 3px solid #cbd5e1;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.6),
+        inset 0 3px 6px rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+      direction: ltr;
+      user-select: none;
+    }
+
+    /* Classic Sky-Blue Top Accent Header Bar */
+    .og-top-trim {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 60%, #38bdf8 100%);
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .og-brand-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+    .og-version-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .og-face-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* 3 Classic Indicator LEDs Row */
+    .og-leds-row {
+      width: 100%;
+      max-width: 390px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .og-led-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .og-led-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #94a3b8;
+      border: 1.5px solid #64748b;
+    }
+    .og-led-dot.green { background: #22c55e; border-color: #15803d; box-shadow: 0 0 10px #22c55e; }
+    .og-led-dot.blue { background: #0ea5e9; border-color: #0369a1; box-shadow: 0 0 10px #38bdf8; }
+    .og-led-dot.red { background: #ef4444; border-color: #b91c1c; box-shadow: 0 0 12px #ef4444; animation: ogBlink 0.7s infinite alternate; }
+    @keyframes ogBlink { from { opacity: 1; } to { opacity: 0.3; } }
+    .og-led-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Recessed Classic Backlit Sky-Blue Digital LCD */
+    .og-lcd-bezel {
+      width: 100%;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .og-lcd-screen {
+      width: 100%;
+      min-height: 215px;
+      background: radial-gradient(circle at 50% 42%, #0e588a 0%, #093b60 72%, #062844 100%);
+      border: 2px solid #38bdf8;
+      border-radius: 9px;
+      padding: 12px 14px;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #e0f2fe;
+      font-family: 'JetBrains Mono', monospace;
+      transition: filter 0.3s ease;
+    }
+    .og-lcd-screen.dimmed { filter: brightness(0.45); }
+
+    /* Top LCD Flow Icons Strip */
+    .og-flow-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid rgba(125, 211, 252, 0.3);
+      padding-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .flow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(224, 242, 254, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+    }
+    .flow-pill.active {
+      background: rgba(56, 189, 248, 0.3);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .flow-pill.fault {
+      background: rgba(239, 68, 68, 0.38);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    /* Center Digital Segment Readout */
+    .og-lcd-center {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin: 10px 0;
+    }
+    .og-prog-box {
+      background: rgba(4, 24, 42, 0.55);
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .og-mini { font-size: 0.62rem; color: #7dd3fc; letter-spacing: 0.5px; }
+    .og-big-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.05;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.7);
+    }
+
+    .og-val-box {
+      background: rgba(4, 24, 42, 0.55);
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .og-big-val {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    }
+    .og-big-val.editing {
+      color: #fde047;
+      animation: ogBlink 0.6s infinite alternate;
+    }
+
+    .og-lcd-footer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      border-top: 1.5px solid rgba(125, 211, 252, 0.28);
+      padding-top: 7px;
+      text-align: center;
+      font-size: 0.66rem;
+      color: #bae6fd;
+    }
+    .og-lcd-footer strong { display: block; font-size: 0.8rem; color: #ffffff; }
+
+    /* 4 Horizontal Tactile Push Buttons Below LCD */
+    .og-buttons-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .og-btn {
+      border: 2px solid #0284c7;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      color: #0c4a6e;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 10px 6px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.18), inset 0 1px 0 #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.1s ease;
+    }
+    .og-btn small { font-family: 'Vazirmatn', sans-serif; font-size: 0.68rem; font-weight: 700; color: #0369a1; }
+    .og-btn:active, .og-btn.pressed {
+      transform: translateY(2px) scale(0.96);
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .og-btn:active small, .og-btn.pressed small { color: #e0f2fe; }
+    .og-btn.btn-enter {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+    .og-btn.btn-enter small { color: #e0f2fe; }
+
+    /* Bottom Vents Styling */
+    .og-vents {
+      width: 72%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .og-vent-line { height: 5px; border-radius: 99px; background: #cbd5e1; }
+
+    /* ========================================================================
+       KURDISH (SORANI) EDUCATIONAL PANEL & 01-43 CATALOG
+       ======================================================================== */
+    .guide-panel {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(14, 30, 51, 0.95);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      direction: rtl;
+    }
+
+    .search-box {
+      width: 100%;
+      background: #071220;
+      border: 1.5px solid rgba(56, 189, 248, 0.34);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border-radius: 11px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .search-box:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .cat-tab {
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    .exp-header {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.26), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .exp-code-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+      direction: ltr;
+    }
+    .exp-title { font-size: 1.2rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .exp-en { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; color: #7dd3fc; direction: ltr; }
+    .exp-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-tag {
+      background: rgba(7, 18, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+    .meta-tag strong { color: #7dd3fc; font-family: 'JetBrains Mono', monospace; }
+
+    .exp-body-grid { display: grid; gap: 12px; margin-bottom: 18px; }
+    .exp-box {
+      background: rgba(7, 18, 32, 0.68);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .exp-box h4 { font-size: 0.92rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
+    .exp-box p { font-size: 0.9rem; color: #e2e8f0; }
+
+    .opts-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+    .opt-item {
+      background: rgba(30, 41, 59, 0.72);
+      border-right: 3px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.87rem;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .opt-item:hover { background: rgba(2, 132, 199, 0.22); }
+    .opt-item.selected-opt { border-right-color: #22c55e; background: rgba(34, 197, 94, 0.16); }
+    .opt-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 2px 8px;
+      border-radius: 6px;
+      direction: ltr;
+      flex-shrink: 0;
+    }
+
+    .tip-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.25));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .tip-box h4 { color: #34d399; font-size: 0.92rem; font-weight: 800; margin-bottom: 5px; }
+    .tip-box p { font-size: 0.88rem; color: #ecfdf5; }
+
+    .prog-grid-title { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); margin-bottom: 10px; }
+    .prog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .prog-tile {
+      background: #122640;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: right;
+    }
+    .prog-tile:hover { border-color: #38bdf8; background: #173252; }
+    .prog-tile.active { border-color: #38bdf8; background: rgba(2, 132, 199, 0.3); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28); }
+    .pt-top { display: flex; align-items: center; justify-content: space-between; }
+    .pt-num { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.84rem; color: #38bdf8; }
+    .pt-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.74rem; color: #e0f2fe; }
+    .pt-name { font-size: 0.76rem; font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .faults-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .fault-card {
+      background: rgba(127, 29, 29, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .fault-card strong { color: #fca5a5; font-family: 'JetBrains Mono', monospace; }
+    .fault-card p { font-size: 0.8rem; color: #fee2e2; margin-top: 3px; }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-block">
+        <div class="brand-pill">Off-Grid V1.1</div>
+        <div>
+          <h1>سیمولەیتەری Off-Grid Solar Inverter V1.1 (٤٣ ڕێکخستن)</h1>
+          <p>شاشەی شینی کلاسیکی LCD + تەواوی بەرنامەکانی 01 تا 43 بە کوردی (سۆرانی)</p>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="pill-btn" onclick="setMonitorMode()">📟 شاشەی زیندوو</button>
+        <button class="pill-btn primary" onclick="enterProgram(1)">⚙️ لیستی 01–43</button>
+        <button class="pill-btn preset" onclick="applyKurdistanPreset()">⚡ ڕێکخستنی ستانداردی کوردستان</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <section class="sim-strip">
+      <div class="sim-grp">
+        <span class="sim-lbl">🔌 کارەبای نیشتمانی:</span>
+        <button id="btnGridOn" class="sim-chip on" onclick="toggleGrid(true)">هەیە (AC IN)</button>
+        <button id="btnGridOff" class="sim-chip" onclick="toggleGrid(false)">بڕاوە (Off-Grid)</button>
+      </div>
+      <div class="sim-grp">
+        <span class="sim-lbl">☀️ خۆر (PV):</span>
+        <button class="sim-chip" onclick="setSolar(3.8)">3.8 kW (هەتاو)</button>
+        <button class="sim-chip" onclick="setSolar(0.0)">0.0 kW (شەو)</button>
+      </div>
+      <div class="sim-grp">
+        <span class="sim-lbl">⚠️ تاقیکردنەوەی هەڵە:</span>
+        <button id="btnFaultSim" class="sim-chip" onclick="toggleFaultDemo()">تاقیکردنەوەی کۆدی 07</button>
+      </div>
+    </section>
+
+    <!-- Physical Off-Grid V1.1 Faceplate -->
+    <section class="og-chassis">
+      <div class="og-top-trim">
+        <div class="og-brand-name">OFF-GRID SOLAR INVERTER</div>
+        <div class="og-version-badge">V1.1 • 01–43 LCD</div>
+      </div>
+
+      <div class="og-face-body">
+        <!-- 3 Classic Status LEDs -->
+        <div class="og-leds-row">
+          <div class="og-led-item"><span id="ledInv" class="og-led-dot green"></span><span class="og-led-lbl">AC / INV</span></div>
+          <div class="og-led-item"><span id="ledChg" class="og-led-dot blue"></span><span class="og-led-lbl">CHG</span></div>
+          <div class="og-led-item"><span id="ledFlt" class="og-led-dot"></span><span class="og-led-lbl">FAULT</span></div>
+        </div>
+
+        <!-- Backlit Sky-Blue Digital LCD -->
+        <div class="og-lcd-bezel">
+          <div id="ogLcd" class="og-lcd-screen">
+            <div class="og-flow-strip">
+              <span id="pillPv" class="flow-pill active">☀️ PV</span>
+              <span id="pillGrid" class="flow-pill active">🗼 AC IN</span>
+              <span id="pillBatt" class="flow-pill active">🔋 BATT</span>
+              <span id="pillMode" class="flow-pill active">SBU</span>
+            </div>
+
+            <div class="og-lcd-center">
+              <div class="og-prog-box">
+                <span id="lcdLeftLbl" class="og-mini">PROGRAM</span>
+                <span id="lcdLeftNum" class="og-big-num">01</span>
+              </div>
+              <div class="og-val-box">
+                <span id="lcdRightLbl" class="og-mini">VALUE (↵ EDIT)</span>
+                <span id="lcdRightVal" class="og-big-val">SBU</span>
+              </div>
+            </div>
+
+            <div class="og-lcd-footer">
+              <div>PV INPUT<strong id="metPv">3.8 kW</strong></div>
+              <div>BATTERY<strong id="metBatt">53.6 V</strong></div>
+              <div>OUTPUT<strong id="metOut">230V / 50Hz</strong></div>
+              <div>LOAD<strong id="metLoad">46%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Horizontal Tactile Function Keys -->
+        <div class="og-buttons-row">
+          <button id="keyEsc" class="og-btn" onclick="pressKey('ESC')"><span>ESC</span><small>گەڕانەوە</small></button>
+          <button id="keyUp" class="og-btn" onclick="pressKey('UP')"><span>▲ UP</span><small>سەرەوە</small></button>
+          <button id="keyDown" class="og-btn" onclick="pressKey('DOWN')"><span>▼ DOWN</span><small>خوارەوە</small></button>
+          <button id="keyEnter" class="og-btn btn-enter" onclick="pressKey('ENTER')"><span>↵ ENTER</span><small>پەسەند</small></button>
+        </div>
+
+        <div class="og-vents" aria-hidden="true">
+          <div class="og-vent-line"></div>
+          <div class="og-vent-line" style="width:76%; margin:0 auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kurdish Educational Panel + Complete 01-43 Catalog -->
+    <section class="guide-panel">
+      <input id="progSearch" class="search-box" type="search" placeholder="🔍 گەڕان لە ٤٣ ڕێکخستنەکەدا بە ژمارە یان وشە (بۆ نموونە: 01، 05، 12، 16، 26، 40، لیتیۆم، مۆلیدە)..." oninput="renderProgramGrid()" />
+
+      <div class="cat-tabs">
+        <button class="cat-tab active" onclick="setCat('all', this)">هەموو ٤٣ بەرنامەکە (01–43)</button>
+        <button class="cat-tab" onclick="setCat('priority', this)">ئەولەویەت و تۆڕ</button>
+        <button class="cat-tab" onclick="setCat('battery', this)">پاتری و ڤۆڵتیە</button>
+        <button class="cat-tab" onclick="setCat('timer', this)">⏰ تایمەر و کۆنترۆڵ (37–43)</button>
+        <button class="cat-tab" onclick="setCat('system', this)">شاشە، زەنگ و پاراستن</button>
+        <button class="cat-tab" onclick="setCat('faults', this)">🛠️ کۆدەکانی هەڵە</button>
+      </div>
+
+      <div id="explanationArea"></div>
+
+      <div id="gridSection">
+        <div class="prog-grid-title">📌 تەواوی ٤٣ بەرنامەکەی کەتەلۆگی Off-Grid V1.1 (کلیک لە هەر ژمارەیەک بکە تا لەسەر شاشەکە پیشان بدرێت):</div>
+        <div id="programTilesGrid" class="prog-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       1. COMPLETE 43 OFFICIAL PROGRAMS (01 TO 43) — OFF-GRID INVERTER V1.1
+       ======================================================================== */
+    const PROGRAMS = [
+      {
+        num: 1, cat: 'priority', en: 'Output Source Priority', ku: 'ئەولەویەتی سەرچاوەی کارەبای ماڵ',
+        def: 'SBU', options: [
+          { c: 'USB', t: 'کارەبای گشتی یەکەم (Utility First): کارەبای گشتی ماڵ بەڕێوە دەبات؛ تەنها لە کاتی بڕاندا دەچێتە سەر پاتری.' },
+          { c: 'SUB', t: 'خۆر -> گشتی -> پاتری: خۆر یەکەمە، گەر بەشی نەکرد کارەبای گشتی یارمەتی دەدات و پاتری پڕ دەمێنێتەوە.' },
+          { c: 'SBU', t: 'خۆر -> پاتری -> گشتی: سەرەتا خۆر و پاتری بەکاردێنێت تا پاتری دادەبەزێتە بەرنامەی 12 ئینجا دەچێتە سەر گشتی.' }
+        ],
+        purpose: 'دیاری دەکات ئینڤێرتەرەکە بە چ ڕیزبەندییەک وزەی خۆر، پاتری، و کارەبای نیشتمانی بۆ ناوماڵ بەکاربهێنێت.',
+        tip: 'بۆ پاشەکەوتکردنی پارەی کارەبا (SBU) و بۆ ئەوەی پاتری هەمیشە پڕ بێت لە کاتی بڕانی کارەبادا (SUB) باشترینە.'
+      },
+      {
+        num: 2, cat: 'battery', en: 'Maximum Total Charging Current', ku: 'زۆرترین ئەمپێری گشتی شەحن (خۆر + گشتی)',
+        def: '60A', options: [
+          { c: '30A', t: '30A (بۆ پاتری ئەسید/گێڵ 150Ah–200Ah)' },
+          { c: '50A', t: '50A (بۆ یەک پاتری لیتیۆم 100Ah)' },
+          { c: '60A', t: '60A (ستاندارد)' },
+          { c: '80A', t: '80A (بۆ پاتری لیتیۆم 200Ah)' },
+          { c: '100A', t: '100A (بۆ بانکی گەورەی لیتیۆم)' }
+        ],
+        purpose: 'کۆی زۆرترین تەزووی بارگاویکردنەوەی پاتری لە خۆر و کارەبای گشتییەوە سنووردار دەکات.',
+        tip: 'بۆ پاتری تەڕ/ئەسید لە 30A–40A زیاتر دامەنێ؛ بۆ پاتری لیتیۆم 0.5C (نیوەی Ah) دابنێ.'
+      },
+      {
+        num: 3, cat: 'priority', en: 'AC Input Voltage Range', ku: 'مەودای قبوڵکردنی ڤۆڵتیەی کارەبای گشتی و مۆلیدە',
+        def: 'APL', options: [
+          { c: 'APL', t: '90V – 280V AC (گونجاوە بۆ کارەبای نیشتمانی و مۆلیدە)' },
+          { c: 'UPS', t: '170V – 280V AC (خێرایی گۆڕینی بەرز 10ms بۆ کۆمپیوتەر)' }
+        ],
+        purpose: 'دیاری دەکات ئینڤێرتەرەکە چەندە دابەزینی ڤۆڵتیەی نیشتمانی یان مۆلیدە قبوڵ بکات.',
+        tip: 'لە عێراق و کوردستان هەمیشە لەسەر (APL) دایبنێ.'
+      },
+      {
+        num: 4, cat: 'system', en: 'Power Saving Mode (ECO)', ku: 'مۆدی پاشەکەوتی وزە لە کاتی بێ باریدا',
+        def: 'SdS', options: [
+          { c: 'SdS', t: 'ناچالاک (Disable — ستاندارد)' },
+          { c: 'SEN', t: 'چالاک (Enable): ئەگەر بار کەمتر لە 50W بوو دەچێتە دۆخی خەو.' }
+        ],
+        purpose: 'کاتێک هیچ ئامێرێک ئیش ناکات، خۆکارانە دەرچوون دەخەوێنێت بۆ کەمکردنەوەی بەکارهێنانی پاتری.',
+        tip: 'لەسەر (SdS) بیهێڵەرەوە تا گڵۆپی کەم وات و ڕاوتەری وایفای نەکوژێنەوە.'
+      },
+      {
+        num: 5, cat: 'battery', en: 'Battery Type', ku: 'جۆری پاتری (Battery Type)',
+        def: 'USE', options: [
+          { c: 'AGN', t: 'AGM / GEL (پاتری وشک)' },
+          { c: 'FLd', t: 'Flooded / Tubular (پاتری تەڕ)' },
+          { c: 'USE', t: 'User-Defined (ڕێکخستنی ڤۆڵتیە بە دەست لە 26، 27، 29)' },
+          { c: 'LI', t: 'Lithium BMS (پەیوەندی ڕاستەوخۆ بە کێبڵی BMS)' }
+        ],
+        purpose: 'جۆری پاترییەکەت دیاری دەکات بۆ ئەوەی ڤۆڵتیەی شەحن و پاراستنەکان بە دروستی کار بکەن.',
+        tip: 'ئەگەر کێبڵی BMSت بەستووە (LI) هەڵبژێرە؛ ئەگەر پاتری لیتیۆم بێ کێبڵی BMS دەبەستیت (USE) هەڵبژێرە و 26=56.4V و 27=54.4V دابنێ.'
+      },
+      {
+        num: 6, cat: 'system', en: 'Auto Restart on Overload', ku: 'دووبارە هەڵبوونەوەی خۆکار دوای بارزۆری',
+        def: 'LtE', options: [{ c: 'Ltd', t: 'ناچالاک' }, { c: 'LtE', t: 'چالاک (پێشنیارکراو)' }],
+        purpose: 'دوای بڕان بەهۆی بارزۆرییەوە، ئینڤێرتەرەکە خۆکارانە هەوڵی هەڵبوونەوە دەدات.',
+        tip: 'لەسەر (LtE) دایبنێ.'
+      },
+      {
+        num: 7, cat: 'system', en: 'Auto Restart on Over-Temperature', ku: 'دووبارە هەڵبوونەوەی خۆکار دوای گەرمبوون',
+        def: 'ttE', options: [{ c: 'ttd', t: 'ناچالاک' }, { c: 'ttE', t: 'چالاک (پێشنیارکراو)' }],
+        purpose: 'ئەگەر بەهۆی گەرماوە وەستا، دوای ساردبوونەوە خۆی هەڵدەبێتەوە.',
+        tip: 'لەسەر (ttE) دایبنێ.'
+      },
+      {
+        num: 8, cat: 'priority', en: 'AC Output Voltage', ku: 'ڤۆڵتیەی دەرچوونی کارەبای ماڵ',
+        def: '230V', options: [{ c: '220V', t: '220 ڤۆڵت' }, { c: '230V', t: '230 ڤۆڵت (ستاندارد)' }, { c: '240V', t: '240 ڤۆڵت' }],
+        purpose: 'ئاستی ڤۆڵتیەی کارەبای دەرچوون بۆ ئامێرەکانی ماڵ دیاری دەکات.',
+        tip: '230V باشترین ستانداردە بۆ عێراق و کوردستان.'
+      },
+      {
+        num: 9, cat: 'priority', en: 'AC Output Frequency', ku: 'فریکوێنسی کارەبا (Hz)',
+        def: '50Hz', options: [{ c: '50Hz', t: '50 هێرتز (ستانداردی کوردستان و عێراق)' }, { c: '60Hz', t: '60 هێرتز' }],
+        purpose: 'فریکوێنسی شەپۆلی کارەبا ڕێکدەخات.',
+        tip: 'دەبێت هەمیشە 50Hz بێت.'
+      },
+      {
+        num: 10, cat: 'battery', en: 'Battery System Nominal Voltage', ku: 'ڤۆڵتیەی گشتی بانکی پاتری',
+        def: '48V', options: [{ c: '24V', t: 'سیستەمی 24V (دوو پاتری)' }, { c: '48V', t: 'سیستەمی 48V (چوار پاتری / لیتیۆم 51.2V)' }],
+        purpose: 'ناسینەوەی ئۆتۆماتیکی ڤۆڵتیەی سیستەمی پاترییەکەت.',
+        tip: 'زۆربەی مۆدێلەکانی 5kW تا 8kW سیستەمی 48Vن.'
+      },
+      {
+        num: 11, cat: 'battery', en: 'Max Utility Charging Current', ku: 'زۆرترین ئەمپێری شەحن لە کارەبای گشتی',
+        def: '30A', options: [
+          { c: '10A', t: '10A (زۆر سووک بۆ مۆلیدە)' },
+          { c: '20A', t: '20A (~1000W لە گشتی)' },
+          { c: '30A', t: '30A (~1500W — ستاندارد)' },
+          { c: '50A', t: '50A (شەحنی خێرا)' },
+          { c: '60A', t: '60A (زۆر خێرا)' }
+        ],
+        purpose: 'سنووری تەزووی شەحنی پاتری تەنها لە کارەبای نیشتمانییەوە دیاری دەکات.',
+        tip: 'ئەگەر جۆزەی ماڵەکەت بچووکە لەسەر 20A یان 30A دایبنێ.'
+      },
+      {
+        num: 12, cat: 'battery', en: 'Voltage Point Back to Utility', ku: 'ڤۆڵتیەی گەڕانەوە بۆ کارەبای گشتی (مۆدی SBU)',
+        def: '48.0V', options: [
+          { c: '46.0V', t: '46.0V (بۆ پاتری ئەسید)' },
+          { c: '47.0V', t: '47.0V' },
+          { c: '48.0V', t: '48.0V (ستاندارد بۆ لیتیۆم 16S)' },
+          { c: '49.0V', t: '49.0V (پاراستنی زیاتر)' },
+          { c: '50.0V', t: '50.0V' }
+        ],
+        purpose: 'لە مۆدی SBUدا هەر کە پاتری گەیشتە ئەم ڤۆڵتیەیە، بارەکە دەخاتە سەر کارەبای نیشتمانی.',
+        tip: 'بۆ پاتری لیتیۆمی 51.2V، دانانی 48.0V یان 49.0V تەمەنی پاتری درێژ دەکات.'
+      },
+      {
+        num: 13, cat: 'battery', en: 'Voltage Point Back to Battery', ku: 'ڤۆڵتیەی گەڕانەوە بۆ سەر پاتری (دوای پڕبوون)',
+        def: '54.0V', options: [
+          { c: 'FUL', t: 'دوای پڕبوونی تەواوی ١٠٠٪' },
+          { c: '52.0V', t: '52.0V' },
+          { c: '54.0V', t: '54.0V (ستاندارد)' },
+          { c: '55.0V', t: '55.0V' }
+        ],
+        purpose: 'ئەو ڤۆڵتیەیەی کە دوای گەیشتن پێی، ئینڤێرتەرەکە دووبارە لە کارەبای گشتییەوە دەگەڕێتەوە سەر پاتری.',
+        tip: 'لەسەر 54.0V یان FUL دایبنێ تا گۆڕینەوەی زۆر ڕوونەدات.'
+      },
+      {
+        num: 14, cat: 'battery', en: 'SOC Back to Utility (BMS Mode)', ku: 'ڕێژەی سەدی گەڕانەوە بۆ گشتی (بە BMS)',
+        def: '25%', options: [{ c: '15%', t: '15%' }, { c: '20%', t: '20%' }, { c: '25%', t: '25% (پێشنیارکراو)' }, { c: '35%', t: '35%' }],
+        purpose: 'تەنها کاتێک کێبڵی BMS بەستراوە (LI) کار دەکات لەجیاتی بەرنامەی 12.',
+        tip: '25% بۆ 30% باشترین بژاردەیە.'
+      },
+      {
+        num: 15, cat: 'battery', en: 'SOC Back to Battery (BMS Mode)', ku: 'ڕێژەی سەدی گەڕانەوە بۆ پاتری (بە BMS)',
+        def: '85%', options: [{ c: '70%', t: '70%' }, { c: '85%', t: '85% (پێشنیارکراو)' }, { c: '95%', t: '95%' }],
+        purpose: 'لە دۆخی BMSدا، تا شەحن نەگاتە ئەم ڕێژەیە ناگەڕێتەوە سەر پاتری.',
+        tip: '85% دابنێ.'
+      },
+      {
+        num: 16, cat: 'battery', en: 'Charger Source Priority', ku: 'ئەولەویەتی سەرچاوەی شەحنکردنی پاتری',
+        def: 'CSO', options: [
+          { c: 'CSO', t: 'خۆر یەکەم (Solar First): کارەبای گشتی تەنها کاتێک شەحن دەکات کە خۆر نەبێت.' },
+          { c: 'CUB', t: 'گشتی یەکەم (Utility First): کارەبای گشتی پێشینەیە بۆ شەحن.' },
+          { c: 'SNU', t: 'خۆر و گشتی پێکەوە (Solar & Utility): پڕکردنەوەی خێرا بەیەکەوە.' },
+          { c: 'OSO', t: 'تەنها خۆر (Only Solar): بە هیچ شێوەیەک لە گشتی شەحن ناکات.' }
+        ],
+        purpose: 'دیاری دەکات پاترییەکە لە خۆر، لە گشتی، یان لە هەردووکیان شەحن وەربگرێت.',
+        tip: 'بۆ هاوین (OSO یان CSO) و بۆ زستان (SNU یان CSO) باشترینە.'
+      },
+      {
+        num: 17, cat: 'system', en: 'Alarm on Fault / Warning', ku: 'ئاگادارکردنەوەی زەنگ لە کاتی هەڵەدا',
+        def: 'bON', options: [{ c: 'bON', t: 'چالاک (ON)' }, { c: 'bOF', t: 'ناچالاک (OFF)' }],
+        purpose: 'دەنگی زەنگی ئاگادارکردنەوە لە کاتی ڕوودانی هەڵە و کێشەدا.',
+        tip: 'باشترە چالاک بێت تا ئاگاداری کێشەکان بیت.'
+      },
+      {
+        num: 18, cat: 'system', en: 'Master Buzzer / Key Beep', ku: 'دەنگی سەرەکی دوگمە و بیپ (Buzzer)',
+        def: 'bON', options: [{ c: 'bON', t: 'دەنگ چالاکە (Beep ON)' }, { c: 'bOF', t: 'تەواو بێدەنگ (Mute)' }],
+        purpose: 'دەنگی کلیککردنی دوگمەکان کۆنترۆڵ دەکات (لەم سیمولەیتەرەدا بە ڕاستی بێدەنگ دەبێت!).',
+        tip: 'ئەگەر دەتەوێت بێدەنگ بێت بیکە بە bOF.'
+      },
+      {
+        num: 19, cat: 'system', en: 'Auto Return to Default Display', ku: 'گەڕانەوەی خۆکار بۆ شاشەی سەرەکی',
+        def: 'ESP', options: [{ c: 'ESP', t: 'گەڕانەوەی خۆکار دوای ١ خولەک' }, { c: 'TEP', t: 'مانەوە لەسەر دوایین شاشە' }],
+        purpose: 'دوای یەک خولەک بێ دەستلێدان، شاشەکە دەگەڕێتەوە سەر خوێندنەوەی سەرەکی.',
+        tip: 'لەسەر ESP دایبنێ.'
+      },
+      {
+        num: 20, cat: 'system', en: 'LCD Backlight Control', ku: 'ڕووناکی شاشەی شینی LCD',
+        def: 'LON', options: [{ c: 'LON', t: 'هەمیشە داگیرساو' }, { c: 'LOF', t: 'کزبوون و کوژانەوەی خۆکار' }],
+        purpose: 'ڕووناکی پشتەوەی شاشەی LCD کۆنترۆڵ دەکات (لە شاشەکەی سەرەوە تاقی بکەرەوە!).',
+        tip: 'بۆ تەمەنی درێژتری شاشە دەتوانیت LOF هەڵبژێریت.'
+      },
+      {
+        num: 21, cat: 'system', en: 'Beep While Primary Source Interrupted', ku: 'زەنگ لە کاتی بڕانی کارەبای گشتیدا',
+        def: 'AOF', options: [{ c: 'AON', t: 'چالاک (زەنگ لێبدات)' }, { c: 'AOF', t: 'بێدەنگ (پێشنیارکراو)' }],
+        purpose: 'کاتێک کارەبای نیشتمانی دەبڕێت یان دێتەوە دەنگی زەنگ دەدات.',
+        tip: 'لەسەر AOF دایبنێ تا لەگەڵ هەر بڕانێکی کارەبادا زەنگ لێ نەدات.'
+      },
+      {
+        num: 22, cat: 'priority', en: 'Overload Bypass', ku: 'گواستنەوە بۆ گشتی لە کاتی بارزۆری',
+        def: 'bYE', options: [{ c: 'bYd', t: 'ناچالاک' }, { c: 'bYE', t: 'چالاک (Bypass ON)' }],
+        purpose: 'کاتێک بار لە توانای ئینڤێرتەر زیاتر بوو و کارەبای گشتی هەبوو، بێ بڕان دەیداتە سەر گشتی.',
+        tip: 'هەمیشە لەسەر bYE چالاکی بکە.'
+      },
+      {
+        num: 23, cat: 'priority', en: 'Solar Power Balance', ku: 'هاوسەنگی و تێکەڵکردنی وزەی خۆر',
+        def: 'SbE', options: [{ c: 'SbE', t: 'چالاک (تێکەڵکردن بۆ ماڵ + پاتری)' }, { c: 'Sbd', t: 'ناچالاک' }],
+        purpose: 'ڕێگە دەدات وزەی خۆر بە تەواوی دابەش ببێت لە نێوان پاتری و ماڵەکەدا.',
+        tip: 'هەمیشە SbE هەڵبژێرە.'
+      },
+      {
+        num: 24, cat: 'system', en: 'Record Fault Code', ku: 'تۆمارکردنی کۆدەکانی هەڵە',
+        def: 'FEN', options: [{ c: 'FEN', t: 'تۆمارکردن چالاکە' }, { c: 'FdS', t: 'ناچالاک' }],
+        purpose: 'کۆدی هەڵەکان تۆمار دەکات بۆ پشکنینی دواتر.',
+        tip: 'لەسەر FEN بهێڵەرەوە.'
+      },
+      {
+        num: 25, cat: 'system', en: 'Clear Fault History', ku: 'سڕینەوەی مێژووی هەڵەکان',
+        def: 'not', options: [{ c: 'not', t: 'نەخێر' }, { c: 'CLr', t: 'پاککردنەوەی تۆمارەکان' }],
+        purpose: 'تۆماری کۆدە کۆنەکانی هەڵە لە بیرگەدا پاک دەکاتەوە.',
+        tip: 'تەنها دوای چاککردنەوەی کێشە بەکاریبهێنە.'
+      },
+      {
+        num: 26, cat: 'battery', en: 'Bulk Charging Voltage (C.V)', ku: 'ڤۆڵتیەی شەحنی سەرەکی (Bulk / Absorption)',
+        def: '56.4V', options: [
+          { c: '55.6V', t: '55.6V (لیتیۆم نەرم)' },
+          { c: '56.4V', t: '56.4V (ستانداردی پاتری لیتیۆم 16S)' },
+          { c: '57.6V', t: '57.6V (بۆ ٤ پاتری ئەسید/گێڵ)' },
+          { c: '58.4V', t: '58.4V (پاتری تەڕ Tubular)' }
+        ],
+        purpose: 'بەرزترین ڤۆڵتیەی شەحنکردنەوەی پاتری (لە دۆخی USEدا دەستکاری دەکرێت).',
+        tip: 'بۆ لیتیۆم 56.0V تا 56.4V و بۆ ٤ پاتری ئەسید 57.6V دابنێ.'
+      },
+      {
+        num: 27, cat: 'battery', en: 'Floating Charging Voltage', ku: 'ڤۆڵتیەی پشوودان دوای پڕبوون (Float V)',
+        def: '54.4V', options: [
+          { c: '53.6V', t: '53.6V' },
+          { c: '54.0V', t: '54.0V (بۆ پاتری ئەسید/گێڵ)' },
+          { c: '54.4V', t: '54.4V (بۆ پاتری لیتیۆم 16S)' }
+        ],
+        purpose: 'ڤۆڵتیەی ڕاگرتنی پاتری دوای گەیشتن بە ١٠٠٪ بۆ ڕێگری لە ئاوسان.',
+        tip: 'هەمیشە لە بەرنامەی 26 کەمتر بێت.'
+      },
+      {
+        num: 28, cat: 'priority', en: 'AC Output Mode (Single / Parallel)', ku: 'مۆدی تاک ئینڤێرتەر یان هاوتەریب (Parallel)',
+        def: 'SIG', options: [
+          { c: 'SIG', t: 'تاک ئینڤێرتەر (Single — بۆ یەک دانە)' },
+          { c: 'PAL', t: 'هاوتەریب تەک فەیز (Parallel)' },
+          { c: '3P1', t: 'سێ فەیز — L1' },
+          { c: '3P2', t: 'سێ فەیز — L2' },
+          { c: '3P3', t: 'سێ فەیز — L3' }
+        ],
+        purpose: 'بۆ بەستنی یەک ئینڤێرتەر یان چەند ئینڤێرتەرێک بەیەکەوە.',
+        tip: 'بۆ یەک ئینڤێرتەر دەبێت (SIG) بێت.'
+      },
+      {
+        num: 29, cat: 'battery', en: 'Low DC Cut-Off Voltage', ku: 'نزمترین ڤۆڵتیەی کوژانەوەی پاتری (Cut-Off)',
+        def: '45.0V', options: [
+          { c: '42.0V', t: '42.0V (ئەسید)' },
+          { c: '44.0V', t: '44.0V' },
+          { c: '45.0V', t: '45.0V (سەلامەتترین بۆ لیتیۆم 16S)' },
+          { c: '46.5V', t: '46.5V' }
+        ],
+        purpose: 'پاتری لە بەتاڵبوونەوەی تەواو دەپارێزێت بە بڕینی کارەبا لە کاتی بێ کارەباییدا.',
+        tip: 'بۆ پاتری لیتیۆم 45.0V دابنێ.'
+      },
+      {
+        num: 30, cat: 'battery', en: 'Battery Equalization Enable', ku: 'چالاککردنی یەکسانکردنی پاتری (Equalization)',
+        def: 'EdS', options: [
+          { c: 'EdS', t: 'ناچالاک (واجبە بۆ پاتری لیتیۆم و گێڵ!)' },
+          { c: 'EEn', t: 'چالاک (تەنها بۆ پاتری تەڕ/ئەسید Tubular)' }
+        ],
+        purpose: 'شەحنی بەرزی خولییە بۆ پاککردنەوەی تەختەی پاتری ئەسید.',
+        tip: 'بۆ پاتری لیتیۆم هەرگیز EEn هەڵمەبژێرە — هەمیشە EdS!'
+      },
+      {
+        num: 31, cat: 'battery', en: 'Battery Equalization Voltage', ku: 'ڤۆڵتیەی Equalization',
+        def: '58.4V', options: [{ c: '58.4V', t: '58.4V' }, { c: '59.2V', t: '59.2V' }],
+        purpose: 'تەنها کاتێک بەرنامەی 30 لەسەر EEn بێت کار دەکات.',
+        tip: 'بۆ پاتری تەڕی 48V لەسەر 58.4V دایبنێ.'
+      },
+      {
+        num: 32, cat: 'battery', en: 'Bulk Charging Time', ku: 'ماوەی قۆناغی شەحنی سەرەکی',
+        def: 'AUT', options: [{ c: 'AUT', t: 'ئۆتۆماتیکی (Auto)' }, { c: '60m', t: '60 خولەک' }, { c: '120m', t: '120 خولەک' }],
+        purpose: 'کاتی مانەوەی پاتری لەسەر ڤۆڵتیەی Bulk.',
+        tip: 'لەسەر AUT بیهێڵەرەوە.'
+      },
+      {
+        num: 33, cat: 'battery', en: 'Battery Equalization Time', ku: 'ماوەی کارکردنی Equalization (خولەک)',
+        def: '60m', options: [{ c: '30m', t: '30 خولەک' }, { c: '60m', t: '60 خولەک' }, { c: '120m', t: '120 خولەک' }],
+        purpose: 'ماوەی یەکسانکردنی پاترییە تەڕەکان.',
+        tip: '60 خولەک ستانداردە.'
+      },
+      {
+        num: 34, cat: 'battery', en: 'Battery Equalization Timeout', ku: 'زۆرترین کاتی چاوەڕوانی Equalization',
+        def: '120m', options: [{ c: '60m', t: '60 خولەک' }, { c: '120m', t: '120 خولەک' }],
+        purpose: 'کاتێک ڤۆڵتیەی داواکراو نەگات، دوای ئەم کاتە خۆی دەوەستێت.',
+        tip: '120 خولەک ستانداردی کارگەیە.'
+      },
+      {
+        num: 35, cat: 'battery', en: 'Equalization Interval (Days)', ku: 'ماوەی نێوان Equalization (ڕۆژ)',
+        def: '30d', options: [{ c: '15d', t: '15 ڕۆژ' }, { c: '30d', t: '30 ڕۆژ (ستاندارد)' }, { c: '60d', t: '60 ڕۆژ' }],
+        purpose: 'هەر چەند ڕۆژ جارێک پاتری تەڕ یەکسان بکرێتەوە.',
+        tip: '30 ڕۆژ جارێک باشە.'
+      },
+      {
+        num: 36, cat: 'battery', en: 'Equalization Activated Immediately', ku: 'دەستپێکردنی ڕاستەوخۆی Equalization',
+        def: 'AdS', options: [{ c: 'AdS', t: 'ناچالاک' }, { c: 'AEn', t: 'دەستپێکردنی ئێستا' }],
+        purpose: 'بۆ دەستپێکردنی دەستبەجێی Equalization بۆ پاتری تەڕ.',
+        tip: 'لەسەر AdS بهێڵەرەوە.'
+      },
+      {
+        num: 37, cat: 'timer', en: 'Lithium BMS Protocol Code', ku: 'کۆدی پرۆتۆکۆڵی کێبڵی BMS (بۆ لیتیۆم)',
+        def: 'L01', options: [
+          { c: 'L01', t: 'Pylontech / CAN Standard (باوترین)' },
+          { c: 'L02', t: 'Felicity / PACE RS485' },
+          { c: 'L04', t: 'Growatt / Custom CAN' },
+          { c: 'L51', t: 'RS485 Protocol 51' }
+        ],
+        purpose: 'کۆدی پەیوەندی نێوان ئینڤێرتەر و پاتری لیتیۆم کاتێک بەرنامەی 05 لەسەر LI داندراوە.',
+        tip: 'بۆ پاتری Felicity کۆدی L02 یان L01 تاقی بکەرەوە و دڵنیابە پینەکانی کێبڵەکە دروستن.'
+      },
+      {
+        num: 38, cat: 'timer', en: 'Grid Feed-In / Export Control', ku: 'کۆنترۆڵی گەڕانەوەی کارەبا بۆ تۆڕی گشتی',
+        def: 'G-d', options: [
+          { c: 'G-d', t: 'ناچالاک (Disable — واجبە بۆ پێوەری زیرەکی کوردستان!)' },
+          { c: 'G-E', t: 'چالاک (تەنها بۆ شوێنی فەرمی فرۆشتنەوەی کارەبا)' }
+        ],
+        purpose: 'ڕێگری دەکات لەوەی کارەبای زیادەی خۆر بگەڕێتەوە ناو پێوەری کارەبای نیشتمانی.',
+        tip: 'هەمیشە لەسەر (G-d) دایبنێ تا پێوەری زیرەک نەکەوێت.'
+      },
+      {
+        num: 39, cat: 'timer', en: 'Max Battery Discharge Current', ku: 'سنووری زۆرترین ئەمپێری ڕاکێشان لە پاتری',
+        def: '100A', options: [
+          { c: '80A', t: '80A (~3.8 kW)' },
+          { c: '100A', t: '100A (~4.8 kW — ستاندارد بۆ 100Ah لیتیۆم)' },
+          { c: '120A', t: '120A (~5.8 kW)' },
+          { c: 'OFF', t: 'بێ سنوور' }
+        ],
+        purpose: 'پاترییەکە لە ڕاکێشانی ئەمپێری زیادە دەپارێزێت.',
+        tip: 'بەپێی بەرگەگرتنی BMSـی پاترییەکەت (بۆ نموونە 100A) دایبنێ.'
+      },
+      {
+        num: 40, cat: 'timer', en: 'Timed AC Charging — Start Hour', ku: 'کاتی دەستپێکردنی شەحنی کارەبای گشتی (تایمەر)',
+        def: 'OFF', options: [
+          { c: 'OFF', t: 'ناچالاک (کاتی ئازاد)' },
+          { c: '00H', t: 'کاتژمێر 12:00ی شەو' },
+          { c: '01H', t: 'کاتژمێر 01:00ی شەو' },
+          { c: '22H', t: 'کاتژمێر 10:00ی شەو' }
+        ],
+        purpose: 'ڕێگە دەدات تەنها لە کاتژمێرە دیاریکراوەکانی شەودا کارەبای نیشتمانی پاتری شەحن بکاتەوە.',
+        tip: 'ئەگەر دەتەوێت بە ڕۆژ تەنها خۆر پاتری شەحن بکاتەوە، لێرەدا 01H و لە بەرنامەی 41دا 05H دابنێ!'
+      },
+      {
+        num: 41, cat: 'timer', en: 'Timed AC Charging — End Hour', ku: 'کاتی کۆتاییهاتنی شەحنی کارەبای گشتی',
+        def: 'OFF', options: [
+          { c: 'OFF', t: 'ناچالاک' },
+          { c: '05H', t: 'کاتژمێر 05:00ی بەیانی' },
+          { c: '06H', t: 'کاتژمێر 06:00ی بەیانی' },
+          { c: '07H', t: 'کاتژمێر 07:00ی بەیانی' }
+        ],
+        purpose: 'کاتژمێری وەستاندنی شەحنکردنەوەی پاتری بە کارەبای نیشتمانی دیاری دەکات.',
+        tip: 'پێش هەڵهاتنی خۆر (05H یان 06H) دایبنێ تا بەیانی خۆر پاترییەکە بە خۆڕایی پڕ بکاتەوە.'
+      },
+      {
+        num: 42, cat: 'timer', en: 'Timed Output Priority Window', ku: 'تایمەری گۆڕینی ئەولەویەتی بەکارهێنانی پاتری',
+        def: 'OFF', options: [
+          { c: 'OFF', t: 'ناچالاک (بەردەوام لەسەر بەرنامەی 01)' },
+          { c: '18-23', t: 'تەنها لە 6ی ئێوارە تا 11ی شەو پاتری بەکاربهێنێت' }
+        ],
+        purpose: 'دیاری دەکات لە چ کاتژمێرێکدا ئەولەویەتی بەرنامەی 01 چالاک بێت.',
+        tip: 'بۆ کارکردنی سادە و ئاسایی لەسەر (OFF) بهێڵەرەوە.'
+      },
+      {
+        num: 43, cat: 'timer', en: 'Factory Reset / Battery Equalization Master', ku: 'گەڕاندنەوە بۆ کارگە / کۆنترۆڵی کۆتایی کەتەلۆگ (Program 43)',
+        def: 'dEF', options: [
+          { c: 'dEF', t: 'ئاسایی (بێ دەستکاری)' },
+          { c: 'rSt', t: 'گەڕاندنەوەی هەموو بەرنامەکانی 01–43 بۆ ستانداردی کارگە' },
+          { c: 'EEn', t: 'چالاککردنی یەکسانکردن لە هەندێک ڤێرژنی V1.1' }
+        ],
+        purpose: 'دوایین بەرنامەی کەتەلۆگی V1.1ـە؛ لە هەندێک بورددا بۆ Factory Reset و لە هەندێک ڤێرژنی تری V1.1دا بۆ Equalization Enable یان SOC Utility Switch بەکاردێت.',
+        tip: 'پێش هەڵبژاردنی (rSt)، وێنەی بەرنامەکانی پاتریت بگرە چونکە هەموو ڤۆڵتیەکان دەگەڕێنەوە سەر دۆخی کارگە!'
+      }
+    ];
+
+    const FAULT_CODES = [
+      { code: '01', en: 'Fan Fault', ku: 'وەستانی پانکە: تۆز و پیسی پانکەکان پاک بکەرەوە.' },
+      { code: '02', en: 'Over Temperature', ku: 'گەرمبوونی زۆر: باری ماڵ کەم بکەرەوە و هەواگۆڕکێ باش بکە.' },
+      { code: '03', en: 'Battery Voltage High', ku: 'بەرزی ڤۆڵتیەی پاتری: بەرنامەی 26 و 27 کەم بکەرەوە.' },
+      { code: '04', en: 'Battery Voltage Low', ku: 'نزمی شەحنی پاتری: پاتری پێویستی بە شەحنە.' },
+      { code: '05', en: 'Output Short Circuit', ku: 'شۆرت لە هێڵی دەرچوون: جۆزەکانی ماڵ بپشکنە.' },
+      { code: '07', en: 'Overload Timeout', ku: 'بارزۆری بەردەوام: چەند ئامێرێکی قورس بکوژێنەرەوە.' },
+      { code: '09', en: 'Bus Soft Start Failed', ku: 'هەڵەی بوردی DC Bus: هەموو کارەباکان بکوژێنەرەوە بۆ ١٠ خولەک.' },
+      { code: '51', en: 'Over Current / Surge', ku: 'تەزووی لەناکاو: ئامێرە قورسەکان کەم بکەرەوە و ڕیستارت بکە.' },
+      { code: '58', en: 'Output Voltage Low', ku: 'دابەزینی ڤۆڵتیەی دەرچوون: بار کەم بکەرەوە.' },
+      { code: '61', en: 'BMS Comms Lost', ku: 'پچڕانی کێبڵی BMS: کێبڵ و بەرنامەی 05 و 37 بپشکنە.' }
+    ];
+
+    /* ========================================================================
+       2. SIMULATOR STATE, AUDIO & RENDER ENGINE
+       ======================================================================== */
+    const STATE = {
+      mode: 'setting',
+      editing: false,
+      activeProg: 1,
+      activeCat: 'all',
+      gridOn: true,
+      pvKw: 3.8,
+      battV: 53.6,
+      loadPct: 46,
+      faultActive: false,
+      faultCode: '07',
+      values: {}
+    };
+
+    PROGRAMS.forEach((p) => { STATE.values[p.num] = p.def; });
+
+    let audioCtx = null;
+    function beep(freq = 2500, ms = 38) {
+      if (STATE.values[18] === 'bOF') return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + ms / 1000);
+      } catch (_) {}
+    }
+
+    function renderAll() {
+      const p = PROGRAMS.find((x) => x.num === STATE.activeProg) || PROGRAMS[0];
+      const lcd = document.getElementById('ogLcd');
+      lcd.classList.toggle('dimmed', STATE.values[20] === 'LOF');
+
+      // LEDs
+      document.getElementById('ledInv').className = 'og-led-dot' + (!STATE.faultActive ? ' green' : '');
+      document.getElementById('ledChg').className = 'og-led-dot' + (!STATE.faultActive && (STATE.pvKw > 0 || STATE.gridOn) ? ' blue' : '');
+      document.getElementById('ledFlt').className = 'og-led-dot' + (STATE.faultActive ? ' red' : '');
+
+      // Top LCD Flow Pills
+      document.getElementById('pillPv').className = 'flow-pill' + (STATE.pvKw > 0 ? ' active' : '');
+      document.getElementById('pillGrid').className = 'flow-pill' + (STATE.gridOn ? ' active' : '');
+      document.getElementById('pillBatt').className = 'flow-pill active';
+      const pillMode = document.getElementById('pillMode');
+      if (STATE.faultActive) {
+        pillMode.className = 'flow-pill fault';
+        pillMode.textContent = `ERR ${STATE.faultCode}`;
+      } else {
+        pillMode.className = 'flow-pill active';
+        pillMode.textContent = STATE.values[1];
+      }
+
+      // Center Digits
+      const lLbl = document.getElementById('lcdLeftLbl');
+      const lNum = document.getElementById('lcdLeftNum');
+      const rLbl = document.getElementById('lcdRightLbl');
+      const rVal = document.getElementById('lcdRightVal');
+
+      if (STATE.faultActive && STATE.mode === 'monitor') {
+        lLbl.textContent = 'FAULT';
+        lNum.textContent = STATE.faultCode;
+        rLbl.textContent = 'SYSTEM';
+        rVal.textContent = 'ALARM';
+        rVal.classList.remove('editing');
+      } else if (STATE.mode === 'monitor') {
+        lLbl.textContent = 'AC OUT';
+        lNum.textContent = STATE.values[8].replace('V', '');
+        rLbl.textContent = 'BATT / FREQ';
+        rVal.textContent = `${STATE.battV.toFixed(1)}V`;
+        rVal.classList.remove('editing');
+      } else {
+        lLbl.textContent = 'PROGRAM';
+        lNum.textContent = String(p.num).padStart(2, '0');
+        rLbl.textContent = STATE.editing ? 'EDITING (▲/▼)' : 'VALUE (↵ EDIT)';
+        rVal.textContent = STATE.values[p.num];
+        rVal.classList.toggle('editing', STATE.editing);
+      }
+
+      document.getElementById('metPv').textContent = `${STATE.pvKw.toFixed(1)} kW`;
+      document.getElementById('metBatt').textContent = `${STATE.battV.toFixed(1)} V`;
+      document.getElementById('metOut').textContent = `${STATE.values[8]} / ${STATE.values[9]}`;
+      document.getElementById('metLoad').textContent = `${STATE.loadPct}%`;
+
+      renderExplanation(p);
+      renderProgramGrid();
+    }
+
+    function renderExplanation(p) {
+      const area = document.getElementById('explanationArea');
+      if (STATE.activeCat === 'faults') {
+        area.innerHTML = `
+          <div class="exp-header">
+            <div class="exp-title">
+              <span class="exp-code-pill">FAULTS</span>
+              <span>کۆدەکانی هەڵەی Off-Grid Inverter V1.1</span>
+            </div>
+          </div>
+          <div class="faults-grid">
+            ${FAULT_CODES.map((f) => `
+              <div class="fault-card" onclick="triggerFault('${f.code}')">
+                <strong>کۆدی ${f.code} — ${f.en}</strong>
+                <p>${f.ku}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const curVal = STATE.values[p.num];
+      area.innerHTML = `
+        <div class="exp-header">
+          <div>
+            <div class="exp-title">
+              <span class="exp-code-pill">Program ${String(p.num).padStart(2, '0')}</span>
+              <span>${p.ku}</span>
+            </div>
+            <div class="exp-en">${p.en}</div>
+          </div>
+          <div class="exp-meta">
+            <div class="meta-tag">بڕی ئێستا: <strong>${curVal}</strong></div>
+            <div class="meta-tag">ستاندارد: <strong>${p.def}</strong></div>
+          </div>
+        </div>
+
+        <div class="exp-body-grid">
+          <div class="exp-box">
+            <h4>🎯 ئەرکی ئەم ڕێکخستنە چییە؟</h4>
+            <p>${p.purpose}</p>
+          </div>
+          <div class="exp-box">
+            <h4>🔢 بژاردەکان (کلیک بکە بۆ گۆڕینی ڕاستەوخۆ لەسەر شاشەکە):</h4>
+            <ul class="opts-list">
+              ${p.options.map((o) => `
+                <li class="opt-item ${curVal === o.c ? 'selected-opt' : ''}" onclick="setProgramValue(${p.num}, '${o.c}')">
+                  <span>${o.t}</span>
+                  <span class="opt-code">${o.c}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          <div class="tip-box">
+            <h4>💡 ئامۆژگاری تەکنیکی بۆ کوردستان:</h4>
+            <p>${p.tip}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProgramGrid() {
+      const wrap = document.getElementById('gridSection');
+      if (STATE.activeCat === 'faults') { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+
+      const q = (document.getElementById('progSearch').value || '').trim().toLowerCase();
+      const list = PROGRAMS.filter((p) => {
+        const matchCat = STATE.activeCat === 'all' || p.cat === STATE.activeCat;
+        const hay = `${String(p.num).padStart(2, '0')} ${p.num} ${p.en} ${p.ku} ${p.purpose} ${p.tip} ${p.options.map((o) => o.c + ' ' + o.t).join(' ')}`.toLowerCase();
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      document.getElementById('programTilesGrid').innerHTML = list.map((p) => `
+        <button class="prog-tile ${STATE.activeProg === p.num && STATE.mode === 'setting' ? 'active' : ''}" onclick="enterProgram(${p.num})">
+          <div class="pt-top">
+            <span class="pt-num">${String(p.num).padStart(2, '0')}</span>
+            <span class="pt-val">${STATE.values[p.num]}</span>
+          </div>
+          <div class="pt-name">${p.ku}</div>
+        </button>
+      `).join('');
+    }
+
+    /* ========================================================================
+       3. HANDLERS & HARDWARE BUTTON NAVIGATION
+       ======================================================================== */
+    function enterProgram(num) {
+      beep(2550, 40);
+      if (STATE.activeCat === 'faults') {
+        STATE.activeCat = 'all';
+        document.querySelectorAll('.cat-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+      }
+      STATE.mode = 'setting';
+      STATE.editing = false;
+      STATE.activeProg = num;
+      renderAll();
+    }
+
+    function setProgramValue(num, code) {
+      beep(2800, 45);
+      STATE.mode = 'setting';
+      STATE.activeProg = num;
+      STATE.values[num] = code;
+      STATE.editing = false;
+      if (num === 43 && code === 'rSt') {
+        PROGRAMS.forEach((p) => { STATE.values[p.num] = p.def; });
+      }
+      renderAll();
+    }
+
+    function setMonitorMode() {
+      beep(2400, 40);
+      STATE.mode = 'monitor';
+      STATE.editing = false;
+      renderAll();
+    }
+
+    function setCat(cat, btn) {
+      beep(2450, 35);
+      STATE.activeCat = cat;
+      document.querySelectorAll('.cat-tab').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function pressKey(key) {
+      const idMap = { ESC: 'keyEsc', UP: 'keyUp', DOWN: 'keyDown', ENTER: 'keyEnter' };
+      const el = document.getElementById(idMap[key]);
+      if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 120); }
+      beep(key === 'ENTER' ? 2850 : 2450, 40);
+
+      if (key === 'ESC') {
+        if (STATE.editing) STATE.editing = false;
+        else STATE.mode = 'monitor';
+        renderAll();
+        return;
+      }
+
+      if (key === 'ENTER') {
+        if (STATE.mode === 'monitor') {
+          STATE.mode = 'setting';
+          STATE.editing = false;
+        } else {
+          STATE.editing = !STATE.editing;
+        }
+        renderAll();
+        return;
+      }
+
+      const delta = key === 'UP' ? -1 : 1;
+      if (STATE.mode === 'monitor') {
+        STATE.mode = 'setting';
+        renderAll();
+        return;
+      }
+
+      const p = PROGRAMS.find((x) => x.num === STATE.activeProg);
+      if (STATE.editing && p) {
+        const idx = p.options.findIndex((o) => o.c === STATE.values[p.num]);
+        const nextIdx = (idx + delta + p.options.length) % p.options.length;
+        STATE.values[p.num] = p.options[nextIdx].c;
+      } else {
+        const curIdx = PROGRAMS.findIndex((x) => x.num === STATE.activeProg);
+        const nextIdx = (curIdx + delta + PROGRAMS.length) % PROGRAMS.length;
+        STATE.activeProg = PROGRAMS[nextIdx].num;
+      }
+      renderAll();
+    }
+
+    function toggleGrid(on) {
+      beep(2400, 40);
+      STATE.gridOn = on;
+      document.getElementById('btnGridOn').classList.toggle('on', on);
+      document.getElementById('btnGridOff').classList.toggle('on', !on);
+      renderAll();
+    }
+
+    function setSolar(kw) {
+      beep(2500, 40);
+      STATE.pvKw = kw;
+      STATE.battV = kw > 0 ? 54.4 : 51.8;
+      renderAll();
+    }
+
+    function toggleFaultDemo() {
+      beep(1700, 90);
+      STATE.faultActive = !STATE.faultActive;
+      const btn = document.getElementById('btnFaultSim');
+      btn.classList.toggle('warn', STATE.faultActive);
+      btn.textContent = STATE.faultActive ? `🚨 کۆدی ${STATE.faultCode} چالاکە (لابردن)` : 'تاقیکردنەوەی کۆدی 07';
+      renderAll();
+    }
+
+    function triggerFault(code) {
+      beep(1650, 90);
+      STATE.faultCode = code;
+      STATE.faultActive = true;
+      STATE.mode = 'monitor';
+      const btn = document.getElementById('btnFaultSim');
+      btn.classList.add('warn');
+      btn.textContent = `🚨 کۆدی ${code} چالاکە (لابردن)`;
+      renderAll();
+    }
+
+    function applyKurdistanPreset() {
+      beep(2900, 65);
+      STATE.values[1] = 'SBU';
+      STATE.values[2] = '60A';
+      STATE.values[3] = 'APL';
+      STATE.values[5] = 'USE';
+      STATE.values[8] = '230V';
+      STATE.values[9] = '50Hz';
+      STATE.values[11] = '30A';
+      STATE.values[12] = '48.0V';
+      STATE.values[13] = '54.0V';
+      STATE.values[16] = 'CSO';
+      STATE.values[21] = 'AOF';
+      STATE.values[22] = 'bYE';
+      STATE.values[23] = 'SbE';
+      STATE.values[26] = '56.4V';
+      STATE.values[27] = '54.4V';
+      STATE.values[29] = '45.0V';
+      STATE.values[30] = 'EdS';
+      STATE.values[38] = 'G-d';
+      enterProgram(1);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.id === 'progSearch') return;
+      if (e.key === 'ArrowUp') { e.preventDefault(); pressKey('UP'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); pressKey('DOWN'); }
+      else if (e.key === 'Escape') { e.preventDefault(); pressKey('ESC'); }
+      else if (e.key === 'Enter') { e.preventDefault(); pressKey('ENTER'); }
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+
+  <!-- دوگمەی گەڕانەوە بۆ سەرەکی (Back to Hub — iOS Standalone PWA Safe) -->
+  <style>
+    .hub-back-fab {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      right: 16px;
+      z-index: 99999;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
+      transition: transform 0.18s ease;
+    }
+    .hub-back-fab:active { transform: scale(0.95); }
+  </style>
+  <a class="hub-back-fab" href="index.html?back=1" dir="rtl" aria-label="گەڕانەوە بۆ سەرەکی">
+    <span>↩</span>
+    <span>گەڕانەوە بۆ سەرەکی</span>
+  </a>
+</body>
+</html>

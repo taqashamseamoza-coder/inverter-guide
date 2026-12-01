@@ -1,0 +1,3866 @@
+﻿<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ئینڤێرتەرەکان" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <title>سیمولەیتەر و ڕێبەری تەواوی ئینڤێرتەری دێی (Deye Hybrid Inverter Simulator - Kurdish Sorani)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b111a;
+      --bg-card: #121c2b;
+      --bg-card-hover: #182538;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --deye-teal: #0b6e99;
+      --deye-red: #b81d24;
+      --lcd-bg-center: #f7fcff;
+      --lcd-bg-edge: #d8edfd;
+      --lcd-blue: #1665a2;
+      --lcd-blue-dark: #0d4470;
+      --lcd-green: #22b55b;
+      --lcd-red: #d92b2b;
+      --lcd-orange: #e67e22;
+      --lcd-text: #1c2833;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #17243a 0%, #090e17 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+    /* Top App Header */
+    .app-header {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #0b6e99, #084c6d);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-badge .red-dot {
+      width: 7px;
+      height: 7px;
+      background: #e11d48;
+      display: inline-block;
+      border-radius: 1px;
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    /* Quick Action Pills in Header */
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .action-pill:hover {
+      background: #1e293b;
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+    .action-pill.primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .action-pill.preset {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #34d399;
+      color: #fff;
+    }
+    /* Main Container */
+    .main-container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    /* Live Simulation Control Strip (Outside Inverter Bezel) */
+    .sim-control-bar {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(18, 28, 43, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .sim-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .sim-btn {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sim-btn:hover {
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .sim-btn.active-offgrid {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .sim-btn.active-ongrid {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .sim-btn.active-fault {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #f87171;
+      color: #fecaca;
+      animation: pulseFaultBtn 1.2s infinite;
+    }
+    @keyframes pulseFaultBtn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .sim-select {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    /* ==========================================================================
+       PHYSICAL DEYE INVERTER CHASSIS & FACEPLATE (100% REPLICA OF PHOTO)
+       ========================================================================== */
+    .inverter-chassis-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      perspective: 1200px;
+    }
+    .deye-faceplate {
+      width: 100%;
+      max-width: 780px;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 55%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+        linear-gradient(165deg, #d7dce2 0%, #c5cbd3 38%, #b3bac4 75%, #9fa7b2 100%);
+      border-radius: 50% 50% 34px 34px / 110px 110px 34px 34px;
+      padding: 34px 38px 36px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.75),
+        inset 0 4px 7px rgba(255, 255, 255, 0.85),
+        inset 0 -8px 16px rgba(30, 41, 59, 0.45),
+        inset 4px 0 10px rgba(255, 255, 255, 0.4),
+        inset -4px 0 10px rgba(30, 41, 59, 0.35);
+      border: 3px solid #8b939e;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    /* Outer white chassis trim effect at top corners like the photo */
+    .deye-faceplate::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50% 50% 30px 30px / 106px 106px 30px 30px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+    /* Authentic Deye Logo */
+    .deye-logo-area {
+      margin-top: 6px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      filter: drop-shadow(0 1px 1px rgba(255,255,255,0.7));
+    }
+    /* 4 Status LEDs Row (DC, AC, Normal, Alarm) */
+    .status-leds-row {
+      width: 100%;
+      max-width: 590px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+      direction: ltr;
+    }
+    .led-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .led-housing {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2c353d, #0d1115 75%);
+      box-shadow:
+        0 2px 3px rgba(255,255,255,0.75),
+        inset 0 3px 6px rgba(0,0,0,0.9);
+      border: 2px solid #57606a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .led-bulb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1b2228;
+      transition: all 0.25s ease;
+    }
+    /* Glowing Green LED (matches photo) */
+    .led-bulb.on-green {
+      background: radial-gradient(circle at 40% 40%, #b8ff9e 0%, #37e637 45%, #159915 100%);
+      box-shadow:
+        0 0 8px #39ff14,
+        0 0 16px rgba(57, 255, 20, 0.75);
+    }
+    /* Glowing Red Alarm LED */
+    .led-bulb.on-red {
+      background: radial-gradient(circle at 40% 40%, #ffb3b3 0%, #ff2a2a 45%, #990000 100%);
+      box-shadow:
+        0 0 10px #ff1e1e,
+        0 0 20px rgba(255, 30, 30, 0.9);
+      animation: blinkAlarmLed 0.7s infinite alternate;
+    }
+    @keyframes blinkAlarmLed {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.3; transform: scale(0.92); }
+    }
+    .led-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #164e63;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    /* ==========================================================================
+       RECESSED COLOR LCD TOUCHSCREEN BEZEL & DISPLAY
+       ========================================================================== */
+    .lcd-bezel-outer {
+      width: 100%;
+      max-width: 650px;
+      background: linear-gradient(180deg, #161b22 0%, #090d11 100%);
+      padding: 13px;
+      border-radius: 8px;
+      box-shadow:
+        0 3px 5px rgba(255,255,255,0.7),
+        0 -2px 4px rgba(0,0,0,0.45),
+        inset 0 4px 10px rgba(0,0,0,0.95);
+      border: 2px solid #4a525d;
+      direction: ltr;
+    }
+    .lcd-screen {
+      width: 100%;
+      aspect-ratio: 16 / 10.2;
+      min-height: 375px;
+      background:
+        radial-gradient(circle at 50% 48%, #ffffff 0%, #eef7ff 52%, #d8ecfc 100%);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 22px rgba(11, 110, 153, 0.18),
+        inset 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: 'Inter', sans-serif;
+      color: var(--lcd-text);
+      display: flex;
+      flex-direction: column;
+      transition: filter 0.3s ease;
+    }
+    .lcd-screen.dimmed {
+      filter: brightness(0.72);
+    }
+    /* Subtle LCD pixel matrix texture */
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(14, 116, 144, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 116, 144, 0.025) 1px, transparent 1px);
+      background-size: 3px 3px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    /* ==========================================================================
+       HOME SCREEN (100% EXACT REPLICA OF ATTACHED PHOTO)
+       ========================================================================== */
+    .home-screen-view {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 16px 12px;
+      z-index: 5;
+    }
+    .home-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 36px;
+    }
+    .home-datetime {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #2c3e50;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      padding: 3px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .home-datetime:hover {
+      background: rgba(11, 110, 153, 0.1);
+    }
+    /* Fault Warning Badge on Home Top Left */
+    .home-fault-indicator {
+      position: absolute;
+      left: 6px;
+      top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1.5px solid #dc2626;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      animation: blinkFaultBadge 0.9s infinite alternate;
+    }
+    @keyframes blinkFaultBadge {
+      0% { opacity: 1; }
+      100% { opacity: 0.45; }
+    }
+    /* Top Right Gear Button (Matches Photo) */
+    .home-gear-btn {
+      position: absolute;
+      right: 4px;
+      top: 0px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: transform 0.25s ease, background 0.2s;
+    }
+    .home-gear-btn:hover {
+      background: rgba(11, 110, 153, 0.14);
+      transform: rotate(35deg) scale(1.07);
+    }
+    .home-gear-btn::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2px solid rgba(11, 110, 153, 0.35);
+      animation: gearPulse 2.2s infinite;
+    }
+    @keyframes gearPulse {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    /* Home Main Energy Flow Canvas */
+    .home-flow-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      grid-template-rows: 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      min-height: 300px;
+    }
+    /* SVG Connector Lines Layer Behind Gauges */
+    .flow-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* Center ON Circle */
+    .center-on-node {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #f5fbff;
+      border: 4.5px solid #26c266;
+      box-shadow:
+        0 0 0 3px rgba(38, 194, 102, 0.18),
+        0 4px 10px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #21a656;
+      z-index: 4;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .center-on-node:hover {
+      transform: scale(1.06);
+    }
+    .center-on-node.fault-state {
+      border-color: #e11d48;
+      color: #e11d48;
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.2);
+    }
+    /* 4 Gauge Nodes */
+    .gauge-card {
+      position: relative;
+      width: 162px;
+      height: 146px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      border-radius: 14px;
+      transition: transform 0.15s ease, background 0.15s;
+    }
+    .gauge-card:hover, .gauge-card.selected-focus {
+      background: rgba(11, 110, 153, 0.09);
+      transform: scale(1.03);
+    }
+    .gauge-card.selected-focus {
+      outline: 2px dashed rgba(11, 110, 153, 0.55);
+    }
+    .gauge-pos-pv { grid-column: 1; grid-row: 1; justify-self: center; }
+    .gauge-pos-batt { grid-column: 1; grid-row: 2; justify-self: center; }
+    .gauge-pos-grid { grid-column: 3; grid-row: 1; justify-self: center; }
+    .gauge-pos-load { grid-column: 3; grid-row: 2; justify-self: center; }
+    /* Off-grid label near Grid Gauge like the photo */
+    .off-grid-tag {
+      position: absolute;
+      left: -45px;
+      top: 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #d63031;
+      white-space: nowrap;
+    }
+    .off-grid-tag.on-grid {
+      color: #21a656;
+    }
+    /* ==========================================================================
+       4 PHYSICAL MEMBRANE BUTTONS IN DIAMOND LAYOUT BELOW SCREEN
+       ========================================================================== */
+    .membrane-buttons-diamond {
+      margin-top: 20px;
+      width: 240px;
+      height: 185px;
+      position: relative;
+      direction: ltr;
+    }
+    .membrane-btn-wrap {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .membrane-btn-wrap.pos-up {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .membrane-btn-wrap.pos-down {
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .membrane-btn-wrap.pos-esc {
+      top: 52px;
+      left: 0;
+    }
+    .membrane-btn-wrap.pos-enter {
+      top: 52px;
+      right: 0;
+    }
+    .membrane-btn {
+      width: 58px;
+      height: 52px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #d0d6de 0%, #adb5c0 55%, #8d96a3 100%);
+      border: 2.5px solid #165b7d;
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.4),
+        0 1px 0 rgba(255, 255, 255, 0.8),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.08s ease;
+    }
+    .membrane-btn:hover {
+      border-color: #0284c7;
+      filter: brightness(1.05);
+    }
+    .membrane-btn:active, .membrane-btn.pressed {
+      transform: translateY(2px) scale(0.97);
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.5),
+        inset 0 3px 6px rgba(0, 0, 0, 0.45);
+    }
+    .membrane-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #164e63;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    /* ==========================================================================
+       AUTHENTIC DEYE LCD SYSTEM SETTING MENUS & SUB-PAGES
+       ========================================================================== */
+    .lcd-menu-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #dbeeff 0%, #edf7ff 45%, #d8ecfc 100%);
+      z-index: 10;
+      padding: 8px 12px;
+      position: relative;
+    }
+    /* Deye Top Title Bar inside Menu Screens */
+    .lcd-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #1b75b3 0%, #105587 100%);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    }
+    .lcd-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.3px;
+    }
+    .lcd-page-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .lcd-back-btn {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #0f172a;
+      border: 1px solid #475569;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lcd-back-btn:hover {
+      background: #ffffff;
+    }
+    /* System Setup 8-Icon Grid (Matches Deye System Setup Screen) */
+    .setup-icons-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px;
+      padding: 6px 4px;
+      align-items: stretch;
+    }
+    .setup-icon-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #e1f0fe 100%);
+      border: 2px solid #2980b9;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(16, 85, 135, 0.16);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .setup-icon-tile:hover, .setup-icon-tile.active-tile {
+      background: linear-gradient(180deg, #2980b9 0%, #175782 100%);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(16, 85, 135, 0.35);
+    }
+    .setup-icon-tile.active-tile {
+      outline: 3px solid #f59e0b;
+    }
+    .setup-tile-graphic {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #1b75b3, #0f4c75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.35);
+    }
+    .setup-icon-tile:hover .setup-tile-graphic,
+    .setup-icon-tile.active-tile .setup-tile-graphic {
+      background: #ffffff;
+      color: #105587;
+    }
+    .setup-tile-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .setup-tile-kurdish {
+      font-family: 'Noto Sans Arabic', sans-serif;
+      font-size: 0.7rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+    /* Sub-menu Form Content Area */
+    .lcd-form-body {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #8ab8de;
+      border-radius: 6px;
+      padding: 8px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lcd-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      align-items: center;
+    }
+    /* Authentic Deye Parameter Row */
+    .deye-param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #bfd8ee;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .deye-param-row:hover {
+      border-color: #1b75b3;
+      background: #f0f8ff;
+    }
+    .deye-param-row.active-param {
+      background: #dbeafe;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.28);
+    }
+    .param-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #0f2942;
+    }
+    /* Authentic Deye Square Checkbox */
+    .deye-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #165b8c;
+      border-radius: 3px;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #165b8c;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .deye-checkbox.checked {
+      background: #1b75b3;
+      color: #ffffff;
+    }
+    /* Authentic Deye Value Input Box with +/- controls */
+    .deye-value-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .deye-num-box {
+      background: #ffffff;
+      border: 1.5px solid #1b75b3;
+      border-radius: 4px;
+      padding: 2px 7px;
+      min-width: 64px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #0b4a78;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .deye-step-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid #1b75b3;
+      background: linear-gradient(180deg, #ffffff, #d9ecfc);
+      color: #0d4470;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .deye-step-btn:hover {
+      background: #1b75b3;
+      color: #ffffff;
+    }
+    .deye-unit {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      min-width: 24px;
+    }
+    /* Time of Use 6-Slot Table inside LCD */
+    .tou-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      background: #ffffff;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .tou-table th {
+      background: #1b75b3;
+      color: #ffffff;
+      padding: 4px 5px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #14598a;
+    }
+    .tou-table td {
+      padding: 4px 5px;
+      text-align: center;
+      border: 1px solid #bfd8ee;
+      font-weight: 700;
+      color: #0f2942;
+    }
+    .tou-table tr:hover, .tou-table tr.active-tou-row {
+      background: #dbeafe;
+    }
+    /* Deye Bottom Pagination Bar inside Menu Screens */
+    .lcd-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding-top: 4px;
+    }
+    .lcd-nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lcd-arrow-btn {
+      background: linear-gradient(180deg, #2980b9, #165b8c);
+      color: #ffffff;
+      border: 1px solid #0d3d5e;
+      border-radius: 4px;
+      padding: 3px 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lcd-arrow-btn:hover {
+      filter: brightness(1.12);
+    }
+    .lcd-arrow-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .lcd-ok-cancel {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lcd-ok-btn {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      border: 1px solid #14532d;
+      border-radius: 4px;
+      padding: 3px 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    /* ==========================================================================
+       KURDISH (SORANI) INTERACTIVE LEARNING & EXPLANATION PANEL (BELOW SCREEN)
+       ========================================================================== */
+    .kurdish-guide-panel {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(180deg, rgba(18, 28, 43, 0.97) 0%, rgba(12, 19, 31, 0.99) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.32);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      direction: rtl;
+    }
+    /* Quick Search & Direct Jump Bar */
+    .search-jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: #090f19;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      color: #f8fafc;
+      padding: 10px 16px 10px 38px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .search-results-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 90;
+      box-shadow: 0 16px 35px rgba(0,0,0,0.7);
+      display: none;
+    }
+    .search-results-dropdown.open {
+      display: block;
+    }
+    .search-result-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .search-result-item:hover {
+      background: #1e293b;
+    }
+    .sr-title {
+      font-weight: 700;
+      color: #38bdf8;
+      font-size: 0.9rem;
+    }
+    .sr-menu-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+    /* Quick Menu Shortcut Tabs */
+    .quick-menu-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .q-tab {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .q-tab:hover, .q-tab.active-qtab {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    /* Active Parameter Explanation Card */
+    .guide-header-card {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.25) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .guide-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guide-breadcrumb {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .guide-main-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-en-tag {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      direction: ltr;
+    }
+    .guide-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .meta-pill strong {
+      color: #34d399;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* 3-Section Explanation Grid */
+    .guide-sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .guide-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .guide-box-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-box-text {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      line-height: 1.75;
+    }
+    /* Numbered Breakdown List (1. 2. 3.) */
+    .numbered-options-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 6px;
+    }
+    .numbered-option-item {
+      background: rgba(30, 41, 59, 0.65);
+      border-right: 3.5px solid #0ea5e9;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.91rem;
+      color: #f1f5f9;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .num-badge {
+      background: #0284c7;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    /* Practical Installer Tip Box */
+    .installer-tip-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(6, 78, 59, 0.25) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .installer-tip-box .guide-box-title {
+      color: #34d399;
+    }
+    /* All Parameters on Current Screen Index Strip */
+    .screen-params-strip {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .strip-title {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .strip-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .param-chip {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .param-chip:hover, .param-chip.active-chip {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    /* Responsive adjustments */
+    @media (max-width: 720px) {
+      .deye-faceplate {
+        padding: 24px 14px 26px;
+        border-radius: 42% 42% 24px 24px / 65px 65px 24px 24px;
+      }
+      .lcd-screen {
+        aspect-ratio: auto;
+        min-height: 410px;
+      }
+      .home-flow-stage {
+        grid-template-columns: 1fr 74px 1fr;
+      }
+      .gauge-card {
+        width: 132px;
+        height: 132px;
+      }
+      .setup-icons-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .lcd-grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-badge">
+          <span class="red-dot"></span>
+          <span>Deye</span>
+        </div>
+        <div class="brand-text">
+          <h1>سیمولەیتەری ڕاستەقینەی شاشەی ئینڤێرتەری Deye Hybrid</h1>
+          <p>ڕێبەری تەواوی ڕێکخستنەکان بە کوردی (سۆرانی) — SUN-5K / 6K / 8K / 12K-SG04LP1 & SG04LP3</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-pill" onclick="goHomeScreen()">🏠 شاشەی سەرەکی (Home)</button>
+        <button class="action-pill primary" onclick="openSetupMenu()">⚙️ هەموو ڕێکخستنەکان (System Setup)</button>
+        <button class="action-pill preset" onclick="applyKurdistanLithiumPreset()">⚡ ڕێکخستنی ستانداردی کوردستان (Lithium + Smart Load)</button>
+      </div>
+    </div>
+  </header>
+  <main class="main-container">
+    <!-- Live Simulation Controls (Outside Bezel) -->
+    <section class="sim-control-bar" aria-label="کۆنترۆڵی تاقیکردنەوەی زیندوو">
+      <div class="sim-group">
+        <span class="sim-label">🔌 کارەبای گشتی (Grid):</span>
+        <button id="btnSimOffGrid" class="sim-btn active-offgrid" onclick="setGridConnection(false)">Off-Grid (بێ کارەبا - وەک وێنەکە)</button>
+        <button id="btnSimOnGrid" class="sim-btn" onclick="setGridConnection(true)">On-Grid (کارەبای گشتی هەیە)</button>
+      </div>
+      <div class="sim-group">
+        <span class="sim-label">☀️ وزەی خۆر (PV):</span>
+        <button class="sim-btn" onclick="setSolarPreset(6.04)">6.04 kW (هەتاو)</button>
+        <button class="sim-btn" onclick="setSolarPreset(2.40)">2.40 kW (هەور)</button>
+        <button class="sim-btn" onclick="setSolarPreset(0.00)">0.00 kW (شەو)</button>
+      </div>
+      <div class="sim-group">
+        <span class="sim-label">⚠️ تاقیکردنەوەی ئەلارم:</span>
+        <button id="btnSimFault" class="sim-btn" onclick="toggleFaultSimulation()">ئاسایی (Normal) / تاقیکردنەوەی F58</button>
+        <select id="modelSelect" class="sim-select" onchange="changeInverterModel(this.value)">
+          <option value="6.0">SUN-6K-SG04LP1 (6.0 kW)</option>
+          <option value="8.0">SUN-8K-SG01LP1 (8.0 kW)</option>
+          <option value="12.0">SUN-12K-SG04LP3 (12.0 kW)</option>
+        </select>
+      </div>
+    </section>
+    <!-- ======================================================================
+         PHYSICAL DEYE INVERTER FACEPLATE (100% REPLICA OF ATTACHED IMAGE)
+         ====================================================================== -->
+    <section class="inverter-chassis-wrapper">
+      <div class="deye-faceplate">
+        <!-- Authentic Deye Logo SVG (Teal letters + Red square dot above left stem of D) -->
+        <div class="deye-logo-area" onclick="selectExplanation('deye_hardware_overview')" title="کلیک بکە بۆ زانیاری لەسەر ڕووکاری دەرەوەی ئینڤێرتەری Deye">
+          <svg width="166" height="54" viewBox="0 0 210 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Red square above the left vertical stem of D (signature Deye logo) -->
+            <rect x="18" y="8" width="13" height="12" rx="1.5" fill="#a81922"/>
+            <!-- Vertical left stem of D -->
+            <rect x="18" y="24" width="13" height="35" rx="1.5" fill="#0b6e99"/>
+            <!-- Curved right bowl of D -->
+            <path d="M35 13H48C64.5 13 75 22.2 75 36C75 49.8 64.5 59 48 59H35V48.5H46.5C56.2 48.5 62 43.3 62 36C62 28.7 56.2 23.5 46.5 23.5H35V13Z" fill="#0b6e99"/>
+            <!-- Letter 'e' -->
+            <path d="M114 43.5H89.5C90.5 48.3 94.8 51.2 101 51.2C105.6 51.2 109.2 49.8 111.8 47.5L118.5 53C114.2 57.2 108.3 59.5 100.5 59.5C87.2 59.5 78 51.2 78 39.8C78 28.4 87 20.2 99.5 20.2C111.8 20.2 120 28.2 120 39.8C120 41.2 119.8 42.5 119.6 43.5H114ZM89.6 35.8H108.8C108 31 104.3 28 99.3 28C94.3 28 90.6 31 89.6 35.8Z" fill="#0b6e99"/>
+            <!-- Letter 'y' -->
+            <path d="M122 21.2H134.5L143.5 44.5L152.5 21.2H164.5L147.5 60.5C144.2 67.5 139.8 68 132.5 68H127V59.2H131.5C135.2 59.2 137.2 58 138.5 54.5L122 21.2Z" fill="#0b6e99"/>
+            <!-- Letter 'e' -->
+            <path d="M201 43.5H176.5C177.5 48.3 181.8 51.2 188 51.2C192.6 51.2 196.2 49.8 198.8 47.5L205.5 53C201.2 57.2 195.3 59.5 187.5 59.5C174.2 59.5 165 51.2 165 39.8C165 28.4 174 20.2 186.5 20.2C198.8 20.2 207 28.2 207 39.8C207 41.2 206.8 42.5 206.6 43.5H201ZM176.6 35.8H195.8C195 31 191.3 28 186.3 28C181.3 28 177.6 31 176.6 35.8Z" fill="#0b6e99"/>
+          </svg>
+        </div>
+        <!-- 4 Status LEDs Row (DC, AC, Normal, Alarm) -->
+        <div class="status-leds-row">
+          <div class="led-item" onclick="selectExplanation('led_dc')" title="کلیک بکە بۆ واتای گڵۆپی DC">
+            <div class="led-housing"><div id="ledDcBulb" class="led-bulb on-green"></div></div>
+            <span class="led-label">DC</span>
+          </div>
+          <div class="led-item" onclick="selectExplanation('led_ac')" title="کلیک بکە بۆ واتای گڵۆپی AC">
+            <div class="led-housing"><div id="ledAcBulb" class="led-bulb"></div></div>
+            <span class="led-label">AC</span>
+          </div>
+          <div class="led-item" onclick="selectExplanation('led_normal')" title="کلیک بکە بۆ واتای گڵۆپی Normal">
+            <div class="led-housing"><div id="ledNormalBulb" class="led-bulb on-green"></div></div>
+            <span class="led-label">Normal</span>
+          </div>
+          <div class="led-item" onclick="selectExplanation('led_alarm')" title="کلیک بکە بۆ واتای گڵۆپی Alarm">
+            <div class="led-housing"><div id="ledAlarmBulb" class="led-bulb"></div></div>
+            <span class="led-label">Alarm</span>
+          </div>
+        </div>
+        <!-- Recessed LCD Touchscreen Bezel -->
+        <div class="lcd-bezel-outer">
+          <div id="lcdScreen" class="lcd-screen">
+            <!-- Dynamic LCD Content Rendered by JS (Home Screen, Telemetry Details, or Settings Menus) -->
+          </div>
+        </div>
+        <!-- 4 Physical Membrane Buttons in Diamond Layout (Up, Esc, Enter, Down) -->
+        <div class="membrane-buttons-diamond">
+          <!-- UP Button -->
+          <div class="membrane-btn-wrap pos-up">
+            <button id="hwBtnUp" class="membrane-btn" onclick="handleHardwareButton('UP')" title="دوگمەی سەرەوە (Up / ArrowUp)">
+              <svg width="26" height="24" viewBox="0 0 28 24" fill="none">
+                <path d="M14 3L25 21H3L14 3Z" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="membrane-label">Up</span>
+          </div>
+          <!-- ESC Button -->
+          <div class="membrane-btn-wrap pos-esc">
+            <button id="hwBtnEsc" class="membrane-btn" onclick="handleHardwareButton('ESC')" title="دوگمەی گەڕانەوە (Esc / Escape)">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M17 5L7 12L17 19" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="membrane-label">Esc</span>
+          </div>
+          <!-- ENTER Button -->
+          <div class="membrane-btn-wrap pos-enter">
+            <button id="hwBtnEnter" class="membrane-btn" onclick="handleHardwareButton('ENTER')" title="دوگمەی پەسەندکردن (Enter)">
+              <svg width="28" height="26" viewBox="0 0 28 26" fill="none">
+                <rect x="4" y="5" width="16" height="16" rx="2" stroke="#1e293b" stroke-width="2.1"/>
+                <path d="M8 13L12.5 17.5L24 6" stroke="#165b7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="membrane-label">Enter</span>
+          </div>
+          <!-- DOWN Button -->
+          <div class="membrane-btn-wrap pos-down">
+            <button id="hwBtnDown" class="membrane-btn" onclick="handleHardwareButton('DOWN')" title="دوگمەی خوارەوە (Down / ArrowDown)">
+              <svg width="26" height="24" viewBox="0 0 28 24" fill="none">
+                <path d="M14 21L3 3H25L14 21Z" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="membrane-label">Down</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ======================================================================
+         KURDISH (SORANI) CONTEXT-AWARE EDUCATIONAL PANEL BELOW THE SCREEN
+         ====================================================================== -->
+    <section class="kurdish-guide-panel" aria-label="پانێڵی فێرکاری کوردی">
+      <!-- Search & Quick Jump Bar -->
+      <div class="search-jump-bar">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="paramSearchInput"
+            class="search-input"
+            placeholder="🔍 گەڕان بە کوردی یان ئینگلیزی (بۆ نموونە: Zero Export, Smart Load, Lithium, پاتری, Time of Use, F58)..."
+            oninput="handleSearchInput(this.value)"
+            onfocus="handleSearchInput(this.value)"
+          />
+          <div id="searchResultsDropdown" class="search-results-dropdown"></div>
+        </div>
+        <button class="action-pill" onclick="openMenuScreen('device_info', 1)">🛠️ کۆدی هەڵەکان (Fault Codes)</button>
+      </div>
+      <!-- Quick Menu Navigation Tabs -->
+      <div class="quick-menu-tabs" id="quickMenuTabs">
+        <button class="q-tab active-qtab" data-tab="home" onclick="goHomeScreen()">🏠 شاشەی سەرەکی</button>
+        <button class="q-tab" data-tab="setup" onclick="openSetupMenu()">⚙️ لیستی ڕێکخستنەکان</button>
+        <button class="q-tab" data-tab="basic" onclick="openMenuScreen('basic', 0)">1. Basic Setting</button>
+        <button class="q-tab" data-tab="battery" onclick="openMenuScreen('battery', 0)">2. Battery Setting (3 پەڕە)</button>
+        <button class="q-tab" data-tab="workmode" onclick="openMenuScreen('workmode', 0)">3. System Work Mode (2 پەڕە)</button>
+        <button class="q-tab" data-tab="grid" onclick="openMenuScreen('grid', 0)">4. Grid Setting (3 پەڕە)</button>
+        <button class="q-tab" data-tab="genport" onclick="openMenuScreen('genport', 0)">5. Gen Port Use (Smart Load)</button>
+        <button class="q-tab" data-tab="advanced" onclick="openMenuScreen('advanced', 0)">6. Advanced Function (2 پەڕە)</button>
+        <button class="q-tab" data-tab="device_info" onclick="openMenuScreen('device_info', 0)">7. Device Info & Faults</button>
+      </div>
+      <!-- Dynamic Explanation Card Content -->
+      <div id="kurdishExplanationContent"></div>
+      <!-- Strip of all parameters on the currently visible screen -->
+      <div class="screen-params-strip">
+        <div class="strip-title">📌 هەموو بژاردە و ڕێکخستنەکانی ئەم پەڕەیەی شاشەکە (کلیک لە هەر کامیان بکە بۆ ڕوونکردنەوەی ورد):</div>
+        <div id="currentScreenParamChips" class="strip-chips"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    /* ==========================================================================
+       1. LIVE SIMULATOR STATE & DEFAULT DEYE CONFIGURATION PARAMETERS
+       ========================================================================== */
+    const STATE = {
+      currentScreen: 'home',   // 'home', 'setup', 'telemetry_pv', 'telemetry_batt', 'telemetry_grid', 'telemetry_load', 'basic', 'battery', 'workmode', 'grid', 'genport', 'advanced', 'device_info'
+      currentPage: 0,
+      selectedParamKey: 'home_overview',
+      inverterModelKw: 6.0,
+      // Live Simulated Telemetry (Defaults match the user's attached photo 100%!)
+      telemetry: {
+        isGridConnected: false, // "Off grid" with red X in photo
+        pvKw: 6.04,
+        pv1V: 382.4,
+        pv1I: 8.4,
+        pv1W: 3212,
+        pv2V: 368.0,
+        pv2I: 7.7,
+        pv2W: 2828,
+        battV: 55.4,
+        battSoc: 84,
+        battKw: -2.80, // In Deye, negative kW on battery home screen = Charging (-2.80 KW)
+        battCurrentA: -50.5,
+        battTempC: 28.5,
+        gridKw: 0.00,
+        gridV: 0.0,
+        gridHz: 0.0,
+        ctW: 0,
+        loadKw: 3.05,
+        loadV: 230.2,
+        loadHz: 50.0,
+        smartLoadActive: true,
+        faultActive: false,
+        faultCode: 'F58'
+      },
+      // Complete Deye System Settings Parameters
+      settings: {
+        // 1. Basic Setting
+        timeSync: true,
+        year: 2024,
+        month: 5,
+        day: 18,
+        hour: 12,
+        minute: 36,
+        beep: true,
+        autoDim: false,
+        factoryReset: false,
+        lockOutChanges: false,
+        // 2. Battery Setting (3 Pages)
+        // Page 1: Capacity & Mode
+        battCapacityAh: 200,
+        maxChargeA: 100,
+        maxDischargeA: 120,
+        battControlMode: 'lithium', // 'use_v', 'use_pct', 'lithium', 'no_batt'
+        lithiumMode: '00',          // '00' (Pylontech/Deye CAN), '01' (RS485), '12' (Pylon RS485), '16' (Dyness)
+        activateBattery: true,
+        // Page 2: Grid & Gen Charging
+        gridCharge: true,
+        gridChargeStartSoc: 30,
+        gridChargeStartV: 49.0,
+        gridChargeA: 40,
+        genCharge: false,
+        genChargeStartSoc: 20,
+        genChargeStartV: 48.0,
+        genChargeA: 40,
+        gridSignal: false,
+        genSignal: false,
+        genForce: false,
+        tempco: -5,
+        // Page 3: Voltages & Protection Thresholds
+        floatV: 55.2,
+        absorptionV: 57.6,
+        equalizationV: 57.6,
+        equalizationDays: 30,
+        equalizationHours: 0.0,
+        shutdownSoc: 15,
+        shutdownV: 45.0,
+        lowBattSoc: 25,
+        lowBattV: 47.5,
+        restartSoc: 40,
+        restartV: 50.0,
+        // 3. System Work Mode (2 Pages)
+        // Page 1: Work Modes & Energy Pattern
+        workMode: 'zero_export_ct', // 'selling_first', 'zero_export_load', 'zero_export_ct'
+        solarSell: false,
+        maxSellPowerW: 6000,
+        zeroExportPowerW: 20,
+        energyPattern: 'batt_first', // 'batt_first' or 'load_first'
+        maxSolarPowerW: 7800,
+        gridPeakShaving: false,
+        gridPeakShavingW: 4000,
+        // Page 2: Time of Use (6 Slots + Days)
+        timeOfUseEnabled: true,
+        touDays: { Mon: true, Tue: true, Wed: true, Thu: true, Fri: true, Sat: true, Sun: true },
+        touSlots: [
+          { id: 1, start: '01:00', end: '05:00', powerW: 3000, battSoc: 40, battV: 50.0, gridCharge: true,  genCharge: false },
+          { id: 2, start: '05:00', end: '09:00', powerW: 4000, battSoc: 30, battV: 49.0, gridCharge: false, genCharge: false },
+          { id: 3, start: '09:00', end: '13:00', powerW: 6000, battSoc: 100, battV: 56.0, gridCharge: false, genCharge: false },
+          { id: 4, start: '13:00', end: '17:00', powerW: 6000, battSoc: 100, battV: 56.0, gridCharge: false, genCharge: false },
+          { id: 5, start: '17:00', end: '21:00', powerW: 4500, battSoc: 35, battV: 49.5, gridCharge: false, genCharge: false },
+          { id: 6, start: '21:00', end: '01:00', powerW: 3500, battSoc: 25, battV: 48.0, gridCharge: false, genCharge: false }
+        ],
+        // 4. Grid Setting (3 Pages)
+        // Page 1: Standard, Frequency, Type
+        gridStandard: 'General Standard',
+        gridFreqHz: 50,
+        gridType: 'Single Phase',
+        gridLevelV: 230,
+        itSystem: false,
+        // Page 2: Connect/Reconnect & Voltage/Freq Window
+        reconnectionTimeS: 60,
+        upwardSlope: 60,
+        gridVLow: 185.0,
+        gridVHigh: 265.0,
+        gridFLow: 47.5,
+        gridFHigh: 51.5,
+        powerFactor: 1.00,
+        // Page 3: Grid Protections F(W), V(W), HVRT/LVRT
+        hvrtLvrt: false,
+        fwDroop: true,
+        overFreqStartHz: 50.2,
+        vwDroop: false,
+        quVar: false,
+        softStart: true,
+        // 5. Gen Port Use (2 Pages)
+        genPortMode: 'smart_load', // 'gen_input', 'smart_load', 'micro_inv'
+        // Generator Input params
+        genMaxRunTimeH: 12.0,
+        genDownTimeH: 2.0,
+        genRatedPowerW: 5000,
+        genToGridInput: false,
+        // Smart Load Output params
+        smartLoadOffSoc: 50,
+        smartLoadOnSoc: 80,
+        smartLoadMinPvW: 1000,
+        smartLoadOnGridAlways: true,
+        // Micro Inverter / AC Couple params
+        microInvOffSoc: 95,
+        microInvOnSoc: 80,
+        acCoupleFrzHigh: 52.0,
+        microInvTou: false,
+        // 6. Advanced Function (2 Pages)
+        // Page 1: Safety, CT, BMS & Back-up
+        solarArcFault: false,
+        clearArcFault: false,
+        signalIslandMode: true,
+        bmsErrStop: true,
+        exMeterForCt: true,
+        ctRatio: 2000,
+        meterBrand: 'No Meter (CT Only)',
+        asymmetricPhaseFeeding: false,
+        drmEnabled: false,
+        // Page 2: Parallel, Gen Peak-Shaving, UPS
+        parallelEnabled: false,
+        parallelRole: 'Master',
+        parallelPhase: 'A Phase',
+        modbusSn: 1,
+        genPeakShaving: false,
+        genPeakShavingW: 4000,
+        upsDelayTimeS: 0,
+        lowNoiseMode: true,
+        atsEnabled: false
+      }
+    };
+    /* ==========================================================================
+       2. COMPLETE KURDISH (SORANI) EDUCATIONAL ENCYCLOPEDIA FOR EVERY SETTING
+       ========================================================================== */
+    const EXPLANATIONS = {
+      // --- HOME & HARDWARE ---
+      home_overview: {
+        menu: 'شاشەی سەرەکی (Home Screen)',
+        screen: 'home',
+        page: 0,
+        en: 'Deye Main Touchscreen Home',
+        ku: 'شاشەی سەرەکی و نەخشەی زیندووی وزەی ئینڤێرتەری Deye',
+        defaultVal: 'Auto Live View',
+        rangeVal: '0.0 – 6.0 / 12.0 kW',
+        purpose: 'ئەم شاشەیە تابلۆی کۆنترۆڵی سەرەکی ئینڤێرتەرەکەیە. بە شێوەی زیندوو (Real-time) نیشانت دەدات چەند کیلۆوات کارەبا لە تەختەکانی خۆر (PV) بەرهەم دێت، چەندی دەچێت بۆ بارگاوی کردنەوەی پاتری، چەندی دەچێت بۆ ماڵەکە (Load)، و ئایا کارەبای گشتی (Grid) هەیە یان نا.',
+        options: [
+          'بازنەی سەرەوە-چەپ (Solar PV - 6.04 KW): بڕی ئەو کارەبایەی کە لەم چرکەیەدا لە پانێڵە خۆرییەکانەوە دێت. ئەگەر کلیکی لێ بکەیت، وردەکاری ڤۆڵتیە و ئەمپێری PV1 و PV2 دەکرێتەوە.',
+          'بازنەی خوارەوە-چەپ (Battery - 55.4V / -2.80 KW): ڤۆڵتیەی پاتری و بڕی بارگاوی بوون یان بەتاڵبوون پیشان دەدات. نیشانەی ناقس (-) لە شاشەی دێیدا واتە پاترییەکە خەریکە شەحن وەردەگرێت (Charging)، و ژمارەی موجەب (+) واتە پاترییەکە کارەبا دەدات بە ماڵەکە (Discharging).',
+          'بازنەی سەرەوە-ڕاست (Grid - 0.00 KW / Off grid): دۆخی کارەبای نیشتمانی پیشان دەدات. کاتێک کارەبای گشتی دەبڕێت، نووسینی سووری (Off grid) و هێمای (X) لەسەر هێڵەکە دەردەکەوێت.',
+          'بازنەی خوارەوە-ڕاست (Home Load - 3.05 KW): کۆی ئەو کارەبایەی ئێستا ناوماڵەکەت خەریکە بەکاریدەهێنێت.',
+          'ئایکۆنی چەرخەکە لە سەرەوە-ڕاست (⚙️ Settings Gear): کلیکی لێ بکە بۆ چوونە ناو هەموو مێنۆکانی ڕێکخستنی ئینڤێرتەرەکە.'
+        ],
+        tip: 'لە نموونەی وێنەکەی تۆدا: پانێڵی خۆر 6.04kW بەرهەم دەهێنێت، ماڵەکە 3.05kW دەبات، و ئەو 2.80kWـەی دەمێنێتەوە ڕاستەوخۆ دەچێتە ناو پاترییەکە (-2.80kW) لە کاتێکدا کارەبای گشتی کوژاوەتەوە (Off grid)!'
+      },
+      deye_hardware_overview: {
+        menu: 'ڕووکاری دەرەوەی ئینڤێرتەر (Hardware Faceplate)',
+        screen: 'home',
+        page: 0,
+        en: 'Deye Front Panel, LEDs & 4 Buttons',
+        ku: 'پەیکەری دەرەوە، ٤ گڵۆپی نیشاندەر و ٤ دوگمەی فیزیکی',
+        defaultVal: 'IP65 Front Panel',
+        rangeVal: 'Touch + 4 Membrane Keys',
+        purpose: 'ئینڤێرتەری Deye جگە لە شاشەی لەمس (Touchscreen)، ٤ گڵۆپی LED لە سەرەوە و ٤ دوگمەی فیزیکی لە خوارەوە هەیە بۆ ئەوەی تەنانەت ئەگەر دەستت تەڕ بوو یان دەستکێشت لەدەست بوو، بتوانیت بە ئاسانی هەموو ڕێکخستنەکان بگۆڕیت.',
+        options: [
+          'گڵۆپەکانی سەرەوە (DC, AC, Normal, Alarm): بە یەک نیگا لە دوورەوە پێت دەڵێن ئایا سیستەمەکە بێ کێشە کار دەکات یان کارەبای گشتی بڕاوە یان کۆدی هەڵە (Alarm) هەیە.',
+          'دوگمەی Up (▲) و Down (▼): بۆ جووڵان لە نێوان پەڕەکان یان زیادکردن و کەمکردنی ژمارەکان.',
+          'دوگمەی Esc (<): بۆ گەڕانەوە بۆ شاشەی پێشوو بەبێ تێکدانی ڕێکخستن.',
+          'دوگمەی Enter (☑): بۆ چوونە ناو مێنۆ یان سەیڤکردن (پەسەندکردن)ی هەر گۆڕانکارییەک.'
+        ],
+        tip: 'لەم سیمولەیتەرەدا دەتوانیت هەم بە کلیککردن لەسەر شاشەکە و هەم بە دوگمەکانی خوارەوە یان کیبۆردی کۆمپیوتەرەکەت (Arrow Keys, Enter, Esc) کار بکەیت!'
+      },
+      led_dc: {
+        menu: 'گڵۆپەکانی سەر شاشە (Status LEDs)',
+        screen: 'home',
+        page: 0,
+        en: 'DC Indicator LED',
+        ku: 'گڵۆپی نیشاندەری کارەبای نەگۆڕ (DC LED)',
+        defaultVal: 'سەوز (Green ON)',
+        rangeVal: 'ON / OFF',
+        purpose: 'ئەم گڵۆپە نیشان دەدات کە بەشی کارەبای نەگۆڕ (DC) واتە تەختەکانی خۆر (Solar PV) یان پاترییەکە (Battery) بە دروستی بەستراون و وزەیان تێدایە.',
+        options: [
+          'سەوزی داگیرساو (Glowing Green): پانێڵە خۆرییەکان یان پاتری چالاکن و ڤۆڵتیەی DC ئاساییە.',
+          'کوژاوە (OFF): هیچ سەرچاوەیەکی DC (نە خۆر و نە پاتری) نەگەیشتووەتە ئینڤێرتەرەکە.'
+        ],
+        tip: 'لە شەودا ئەگەر پاتریت هەبێت، ئەم گڵۆپە هەر بە سەوزی دەمێنێتەوە چونکە پاتری کارەبای DC دابین دەکات.'
+      },
+      led_ac: {
+        menu: 'گڵۆپەکانی سەر شاشە (Status LEDs)',
+        screen: 'home',
+        page: 0,
+        en: 'AC Indicator LED',
+        ku: 'گڵۆپی نیشاندەری کارەبای گشتی (AC Grid LED)',
+        defaultVal: 'بەپێی بوونی کارەبای گشتی',
+        rangeVal: 'Green ON / Flashing / OFF',
+        purpose: 'پەیوەندی ئینڤێرتەرەکە بە تۆڕی کارەبای گشتی (نیشتمانی) پیشان دەدات.',
+        options: [
+          'کوژاوە (OFF - وەک وێنەکەی سەرەوە): کارەبای نیشتمانی بڕاوە و ئینڤێرتەرەکە لەسەر دۆخی Off-Grid (پاتری و خۆر) کار دەکات.',
+          'سەوزی جێگیر (Solid Green): کارەبای گشتی هەیە و ئینڤێرتەرەکە هاوکات بووە (Synchronized) لەگەڵ تۆڕی نیشتمانی.',
+          'چاوچاوکێ (Flashing Green): کارەبای گشتی تازە هاتووەتەوە و ئینڤێرتەرەکە چاوەڕێی کاتی پاراستن (Reconnection Time - 60s) دەکات پێش بەستنەوە.'
+        ],
+        tip: 'دەتوانیت لە شریتی سەرەوەی سیمولەیتەرەکە دوگمەی (On-Grid) دابگریت تا ببینی چۆن گڵۆپی AC سەوز دەبێت و نیشانەی Off-grid لەسەر شاشەکە لادەچێت!'
+      },
+      led_normal: {
+        menu: 'گڵۆپەکانی سەر شاشە (Status LEDs)',
+        screen: 'home',
+        page: 0,
+        en: 'Normal Operation LED',
+        ku: 'گڵۆپی کارکردنی ئاسایی (Normal LED)',
+        defaultVal: 'سەوز (Green ON)',
+        rangeVal: 'ON / OFF',
+        purpose: 'دڵنیات دەکاتەوە کە مێشک و بوردی ناوەوەی ئینڤێرتەرەکە بە شێوەی ئاسایی کار دەکات و کارەبای ٢٣٠ ڤۆڵتی خاوێن دەدات بە ماڵەکە.',
+        options: [
+          'سەوزی داگیرساو (Green ON): ئینڤێرتەرەکە لە دۆخی ئاساییدایە (ON) و هیچ هەڵەیەکی کوشندەی نییە.',
+          'کوژاوە (OFF): ئینڤێرتەرەکە کوژاوەتەوە یان کەوتووەتە دۆخی وەستان بەهۆی هەڵە (Fault).'
+        ],
+        tip: 'هەتا گڵۆپی DC و Normal سەوز بن، ماڵەکەت کارەبای بەردەوام و جێگیری هەیە تەنانەت ئەگەر کارەبای نیشتمانیش بڕابێت.'
+      },
+      led_alarm: {
+        menu: 'گڵۆپەکانی سەر شاشە (Status LEDs)',
+        screen: 'home',
+        page: 0,
+        en: 'Alarm / Fault LED',
+        ku: 'گڵۆپی ئاگادارکردنەوە و هەڵە (Alarm LED)',
+        defaultVal: 'کوژاوە (OFF)',
+        rangeVal: 'OFF / Red Flashing / Red Solid',
+        purpose: 'ئەم گڵۆپە تەنها لە کاتی ڕوودانی کێشە یان هەڵەی تەکنیکی (Warning W01-W32 یان Fault F01-F64) بە ڕەنگی سوور دادەگیرسێت.',
+        options: [
+          'کوژاوە (OFF): هیچ کێشەیەک نییە.',
+          'سووری چاوچاوکێ (Flashing Red): ئاگادارکردنەوە (Warning) هەیە، وەک پچڕانی کێبڵی BMS یان دابەزینی شەحنی پاتری (Low Batt).',
+          'سووری جێگیر (Solid Red): هەڵەی سەرەکی (Fault) ڕوویداوە و ئینڤێرتەرەکە بۆ پاراستنی خۆی کارەبای بڕیوە (وەک شۆرت یان بارزۆری F18).'
+        ],
+        tip: 'هەر کاتێک گڵۆپی Alarm سوور بوو، بچۆ ناو بەشی Device Info -> Fault Codes بۆ بینینی ژمارەی کۆدەکە (وەک F58 یان F18).'
+      },
+      // --- TELEMETRY DETAIL SCREENS (CLICKING THE 4 GAUGES) ---
+      telemetry_pv: {
+        menu: 'وردەکاری پانێڵی خۆر (Solar PV Detail Screen)',
+        screen: 'telemetry_pv',
+        page: 0,
+        en: 'Solar / MPPT Telemetry (PV1 & PV2)',
+        ku: 'شاشەی زانیاری وردی تەختە خۆرییەکان (PV1 & PV2)',
+        defaultVal: '6.04 kW Total',
+        rangeVal: 'MPPT 150V – 425V (Max 500V)',
+        purpose: 'کاتێک لەسەر شاشەی سەرەکی کلیک لە بازنەی پانێڵی خۆر دەکەیت، ئەم پەڕەیە دەکرێتەوە کە ڤۆڵتیە (V)، تەزووی ئەمپێر (I)، و توانای وات (W)ی هەردوو هێڵی سەربەخۆی MPPT (واتە PV1 و PV2) پیشان دەدات لەگەڵ کۆی بەرهەمی ئەمڕۆ (Today) و کۆی گشتی (Total).',
+        options: [
+          'PV1 & PV2 Voltage (V): ڤۆڵتیەی هاتوو لە زنجیرەی پانێڵەکانەوە. لە ئینڤێرتەری Deye تەک فەیزدا باشترین مەودای کارکردنی MPPT لە نێوان 150V تا 425V دایە (نابێت لە 500V تێپەڕێت!).',
+          'PV1 & PV2 Current (A): بڕی ئەمپێری هاتوو لە هەر زنجیرەیەک.',
+          'Today / Total (kWh): بڕی ئەو کارەبایەی کە ئەمڕۆ و لە سەرەتای بەستنی ئینڤێرتەرەکەوە لە خۆر وەرگیراوە.'
+        ],
+        tip: 'ئەگەر بینیت PV1 ڤۆڵتیەی هەیە (بۆ نموونە 380V) بەڵام ئەمپێر و واتەکەی سفرە (0W)، واتە پاترییەکەت ١٠٠٪ پڕ بووە و ماڵەکەشت کارەبا ڕاناکێشێت و Zero Export چالاکە!'
+      },
+      telemetry_batt: {
+        menu: 'وردەکاری پاتری و BMS (Battery & Li-BMS Screen)',
+        screen: 'telemetry_batt',
+        page: 0,
+        en: 'Battery Status & Li-BMS Telemetry',
+        ku: 'شاشەی زانیاری پاتری و پەیوەندی زیرەکی Li-BMS',
+        defaultVal: '55.4V | 84% | -2.80 kW',
+        rangeVal: '40V – 60V DC',
+        purpose: 'بە کلیککردن لەسەر وێنەی پاترییەکە لە شاشەی سەرەکی، زانیاری زیندووی پاتری و شاشەی گرنگی (Li-BMS) دەبینیت کە نیشان دەدات مێشکی پاترییە لیتیۆمەکە چ فەرمانێکی داوە بە ئینڤێرتەرەکە.',
+        options: [
+          'Charge Voltage (56.0V): ئەو ڤۆڵتیەیەی کە BMSـی پاترییە لیتیۆمەکە داوای دەکات بۆ شەحنکردنەوە.',
+          'Charge CurrentLimit (100A): زۆرترین ئەمپێری ڕێگەپێدراو بۆ شەحنکردنەوە کە BMS دیاری دەکات (کاتێک پاتری دەگاتە ٩٨٪ بۆ خۆی کەمی دەکاتەوە بۆ 10A بۆ پاراستنی خانەکان).',
+          'Discharge CurrentLimit (100A): زۆرترین ئەمپێری ڕێگەپێدراو بۆ ڕاکێشانی کارەبا لە پاترییەکە.',
+          'Force Charge: ئەگەر پاتری زۆر دابەزێت، BMS ئەم نیشانەیە چالاک دەکات تا ئینڤێرتەرەکە بە زۆر لە کارەبای گشتی شەحنی بکاتەوە.'
+        ],
+        tip: 'چۆن بزانیت کێبڵی BMS بە دروستی کار دەکات؟ ئەگەر لە شاشەی Li-BMS ژمارەکانی Charge Voltage و Charge CurrentLimit سفر (0.0V / 0A) بوون، واتە کێبڵی پەیوەندی نێوان پاتری و ئینڤێرتەر نەخوێندراوەتەوە!'
+      },
+      telemetry_grid: {
+        menu: 'وردەکاری کارەبای گشتی (Grid & CT Detail Screen)',
+        screen: 'telemetry_grid',
+        page: 0,
+        en: 'Grid Status, CT Clamp & LD Power',
+        ku: 'شاشەی وردەکاری کارەبای نیشتمانی و هەستەوەری CT',
+        defaultVal: 'Off-Grid (0.00 kW)',
+        rangeVal: '230V / 50Hz',
+        purpose: 'ڤۆڵتیە و فریکوێنسی کارەبای گشتی، خوێندنەوەی هەستەوەری CT (External CT)، و بڕی کڕین (Buy) و فرۆشتنی (Sell) کارەبا پیشان دەدات.',
+        options: [
+          'Grid Power / Voltage / Hz: ڤۆڵتیە و فریکوێنسی کارەبای نیشتمانی.',
+          'CT Power (External CT): بڕی ئەو کارەبایەی کە بە نێو سێنسەری CT لە سەرەکیترین کێبڵی ماڵەکەدا تێدەپەڕێت. نیشانەی (+) واتە کڕینی کارەبا لە تۆڕ، و نیشانەی (-) واتە گەڕانەوەی کارەبا بۆ تۆڕ.',
+          'LD Power (Internal Load): ئەو بارەی ڕاستەوخۆ لەناو ئینڤێرتەرەکەوە دەپێورێت.'
+        ],
+        tip: 'ئەگەر لە کاتی بەستنی سێنسەری CT تیرەکەی (Arrow) بە پێچەوانەوە ببەستیت، نیشانەی CT Power بە هەڵە دەخوێنێتەوە؛ لەو کاتەدا پێویست ناکات وایەر ببڕیت، تەنها لە مێنۆی Advanced Function دەیگۆڕیت!'
+      },
+      telemetry_load: {
+        menu: 'وردەکاری باری ماڵ (Home Load & Smart Load Screen)',
+        screen: 'telemetry_load',
+        page: 0,
+        en: 'Home Load & Smart Load Telemetry',
+        ku: 'شاشەی وردەکاری باری ماڵەکە و دەرچەی زیرەک (Load / UPS)',
+        defaultVal: '3.05 kW',
+        rangeVal: '0.00 – 6.00 kW',
+        purpose: 'بڕی بەکارهێنانی کارەبای ماڵەکە بە وات (W) و ڤۆڵتیەی دەرچوون (230V) و بڕی کیلۆوات-کاتژمێری بەکارهاتووی ڕۆژانە (Today) و گشتی (Total) پیشان دەدات.',
+        options: [
+          'Load Power (3050W / 3.05kW): کۆی ئەو ئامێرانەی ئێستا لە ماڵەکەدا کار دەکەن.',
+          'Today / Total Load (kWh): چەند یەکە (کیلۆوات کاتژمێر) کارەبا لە ماڵەکەدا سەرف کراوە.',
+          'Smart Load Status: نیشان دەدات ئایا دەرچەی دووەم (بۆ نموونە گیزەر یان سپلیت لەسەر Gen Port) ئێستا چالاکە یان کوژاوەتەوە.'
+        ],
+        tip: 'ئەگەر باری ماڵەکەت لە توانای ئینڤێرتەرەکە تێپەڕێت (بۆ نموونە زیاتر لە 6.0kW لەسەر ئینڤێرتەری 6kW لە کاتی بێ کارەباییدا)، ئینڤێرتەرەکە کۆدی F18 یان F56 دەدات و دەکوژێتەوە تا خۆی بپارێزێت.'
+      },
+      // --- SYSTEM SETUP MAIN MENU ---
+      setup_overview: {
+        menu: 'مێنۆی سەرەکی ڕێکخستنەکان (System Setup Menu)',
+        screen: 'setup',
+        page: 0,
+        en: 'System Setup (8 Configuration Modules)',
+        ku: 'مێنۆی سەرەکی ڕێکخستنی سیستەم (System Setup)',
+        defaultVal: '8 Main Icons',
+        rangeVal: 'Touch or Arrow Keys + Enter',
+        purpose: 'کاتێک پەنجە دەنێیت بە ئایکۆنی چەرخەکە (⚙️) لە شاشەی سەرەکی، ئەم پەڕەیە دەکرێتەوە کە هەموو ڕێکخستنەکانی ئینڤێرتەری Deye دابەش دەکات بۆ بەشە سەرەکییەکان.',
+        options: [
+          'Basic Setting (ڕێکخستنی سەرەکی): کات و بەروار، دەنگی بیپ (Beep)، ڕووناکی شاشە، قفڵکردنی دەستکاری (7777)، و فۆرماتکردن (9999).',
+          'Battery Setting (ڕێکخستنی پاتری - ٣ پەڕە): جۆری پاتری (لیتیۆم BMS یان تەڕ/وشک)، قەبارەی ئەمپێر، شەحنکردن بە کارەبای گشتی/مۆلیدە، و ڕێژەی کوژانەوە.',
+          'System Work Mode (مۆدی کاری سیستەم - ٢ پەڕە): ڕێگری لە گەڕانەوەی کارەبا بۆ تۆڕ (Zero Export)، ئەولەویەتی پاتری یان ماڵ، و خشتەی ٦ کاتی ڕۆژانە (Time of Use).',
+          'Grid Setting (ڕێکخستنی کارەبای گشتی - ٣ پەڕە): ستانداردی کارەبای وڵات، 230V / 50Hz، مەودای ڤۆڵتیەی قبوڵکراو و کاتی گەڕانەوەی کارەبا.',
+          'Gen Port Use (بەکارهێنانی دەرچەی مۆلیدە): بەکارهێنانی دەرچەی Gen وەک مۆلیدە، یان Smart Load (خەتی قورس بۆ سپلیت و گیزەر)، یان زیادکردنی ئینڤێرتەری تر (Micro Inv).',
+          'Advanced Function (تایبەتمەندی پێشکەوتوو): وەستانی هەڵەی پاتری (BMS_Err_Stop)، ئەرزی ئۆتۆماتیکی (Signal Island Mode)، ڕێژەی CT، و بەستنی چەند ئینڤێرتەرێک بەیەکەوە (Parallel).',
+          'Device Info & Fault Codes (زانیاری ئامێر و کۆدی هەڵەکان): ژمارەی سیریال، ڤێرژنی سۆفتوێر، و فەرهەنگی چارەسەرکردنی هەموو کۆدەکانی هەڵە (F13, F18, F56, F58...).'
+        ],
+        tip: 'کلیک لە هەر کام لەم ئایکۆنانەی ناو شاشەکە بکە بۆ چوونە ناو پەڕەکانی و تاقیکردنەوەی گۆڕانکارییەکان بە کوردی!'
+      },
+      // --- 1. BASIC SETTING ---
+      basic_time_sync: {
+        menu: '1. Basic Setting (ڕێکخستنی سەرەکی)',
+        screen: 'basic',
+        page: 0,
+        en: 'Time Sync & Date/Time (Year/Month/Day/Hour/Min)',
+        ku: 'هاوکاتکردنی کات و ڕێکخستنی کاتژمێر و بەروار',
+        defaultVal: 'Time Sync ☑ Checked',
+        rangeVal: '2000–2099 / 24-Hour Clock',
+        purpose: 'کاتی ناوخۆیی ئینڤێرتەرەکە ڕێکدەخات. ئەگەر ئامێری وایفای (Deye Cloud Logger / Solarman) لەسەر ئینڤێرتەرەکە بەسترابێت و Time Sync چالاک بێت، کاتژمێرەکە خۆکارانە لە ئینتەرنێتەوە ڕێکدەخرێت.',
+        options: [
+          'Time Sync چالاک بێت (☑): کات و بەروار خۆکارانە لەگەڵ سێرڤەری Deye Cloud هاوکات دەبێت.',
+          'Time Sync ناچالاک بێت (☐): دەتوانیت بە دەست ساڵ (Year)، مانگ (Month)، ڕۆژ (Day)، کاتژمێر (Hour) و خولەک (Minute) دابنێیت.'
+        ],
+        tip: 'ڕێکبوونی کاتژمێری ئینڤێرتەر یەکجار گرنگە! چونکە خشتەی شەحنکردنەوەی پاتری (Time of Use) و تۆماری هەڵەکان پشت بەم کاتژمێرە دەبەستن.'
+      },
+      basic_beep: {
+        menu: '1. Basic Setting (ڕێکخستنی سەرەکی)',
+        screen: 'basic',
+        page: 0,
+        en: 'Beep (Buzzer Sound)',
+        ku: 'دەنگی زەنگ و لەمسی شاشە (Beep)',
+        defaultVal: '☑ چالاک (ON)',
+        rangeVal: 'ON (☑) / OFF (☐)',
+        purpose: 'دەنگی زەنگی ناوخۆیی (Buzzer)ی ئینڤێرتەرەکە لە کاتی دەستلێدان لە شاشە یان لە کاتی دروستبوونی ئاگادارکردنەوە (Warning) کۆنترۆڵ دەکات.',
+        options: [
+          'چالاک (☑ Checked): لەگەڵ هەر پەنجەلێدانێک لە شاشە یان دوگمەکان دەنگی (بیپ) دێت و لە کاتی هەڵەدا ئاگادارت دەکاتەوە.',
+          'ناچالاک (☐ Unchecked): ئینڤێرتەرەکە بێدەنگ (Silent) دەبێت.'
+        ],
+        tip: 'لەم سیمولەیتەرەشدا ئەگەر سەحی Beep لابەریت، دەنگی کلیککردنی دوگمەکانی شاشەکە بە ڕاستی بێدەنگ دەبێت! ئەگەر ئینڤێرتەرەکە لە نزیک ژووری نووستن دانراوە، دەتوانیت بیکوژێنیتەوە.'
+      },
+      basic_auto_dim: {
+        menu: '1. Basic Setting (ڕێکخستنی سەرەکی)',
+        screen: 'basic',
+        page: 0,
+        en: 'Auto dim (LCD Backlight Dimming)',
+        ku: 'کەمبوونەوەی ئۆتۆماتیکی ڕووناکی شاشە (Auto dim)',
+        defaultVal: '☐ یان ☑ بەپێی ڤێرژن',
+        rangeVal: 'ON (☑) / OFF (☐)',
+        purpose: 'ئەگەر بۆ ماوەی چەند خولەکێک دەست لە شاشەکە نەدەیت، ڕووناکی شاشەکە کەم دەکاتەوە بۆ پاراستنی تەمەنی شاشەی LCD و کەمکردنەوەی بەکارهێنانی وزە.',
+        options: [
+          'چالاک (☑ Checked): شاشەکە دوای ماوەیەک کز دەبێت تا دووبارە پەنجەی لێ دەدەیت (لەم سیمولەیتەرەدا تاقی بکەرەوە!).',
+          'ناچالاک (☐ Unchecked): شاشەکە هەمیشە بە ڕووناکی تەواو دەمێنێتەوە.'
+        ],
+        tip: 'باشترە Auto dim چالاک بکەیت (☑) بۆ ئەوەی شاشەی ئینڤێرتەرەکەت دوای چەند ساڵێک تووشی سووتانی وێنە (Screen Burn-in) نەبێت.'
+      },
+      basic_factory_reset: {
+        menu: '1. Basic Setting (ڕێکخستنی سەرەکی)',
+        screen: 'basic',
+        page: 0,
+        en: 'Factory Reset (Password: 9999)',
+        ku: 'گەڕاندنەوە بۆ ڕێکخستنی کارگە (Factory Reset)',
+        defaultVal: '☐ ناچالاک',
+        rangeVal: 'پاسۆردی فەرمی: 9999',
+        purpose: 'هەموو ڕێکخستنەکانی ناو ئینڤێرتەرەکە دەسڕێتەوە و دەیگەڕێنێتەوە سەر دۆخی سەرەتایی کارگە.',
+        options: [
+          'کاتێک سەحی لێ دەدەیت، داوای پاسۆردی ٤ ژمارەیی دەکات کە لە هەموو ئینڤێرتەرەکانی Deye بریتییە لە: 9999.',
+          'ئاگاداربە: دوای Factory Reset، ڕێکخستنی پاتری لیتیۆم دەگەڕێتەوە سەر پاتری ئاسایی (Lead-Acid) و دەبێت دووبارە ڕێکی بخەیتەوە.'
+        ],
+        tip: 'هەرگیز Factory Reset مەکە مەگەر بتەوێت سەرلەنوێ هەموو ڕێکخستنەکان دابنێیتەوە. پاسۆردەکەی هەمیشە 9999ـە.'
+      },
+      basic_lock_changes: {
+        menu: '1. Basic Setting (ڕێکخستنی سەرەکی)',
+        screen: 'basic',
+        page: 0,
+        en: 'Lock Out All Changes (Password: 7777)',
+        ku: 'قفڵکردنی هەموو گۆڕانکارییەکان (Lock Out All Changes)',
+        defaultVal: '☐ ناچالاک',
+        rangeVal: 'پاسۆردی فەرمی: 7777',
+        purpose: 'ڕێکخستنەکانی ئینڤێرتەرەکە قفڵ دەکات بۆ ئەوەی منداڵ یان کەسی نەشارەزا بە هەڵە دەستکاری ڕێکخستنی پاتری و کارەبا نەکات.',
+        options: [
+          'چالاک (☑ Checked): تەنها دەتوانیت سەیری شاشەکان بکەیت بەڵام هیچ ژمارە و سەحێک ناگۆڕێت.',
+          'ناچالاک (☐ Unchecked): دەتوانیت هەموو ڕێکخستنەکان بگۆڕیت. بۆ کردنەوە و داخستنی، پاسۆردی فەرمی بریتییە لە: 7777.'
+        ],
+        tip: 'ئەگەر ڕۆژێک بینیت لەسەر شاشەی ئینڤێرتەری Deye هیچ دوگمەیەک سەیڤ نابێت، یەکسەر بچۆ Basic Setting و سەحی Lock Out All Changes بە پاسۆردی 7777 لابەرە!'
+      },
+      // --- 2. BATTERY SETTING (PAGE 1, 2, 3) ---
+      batt_capacity: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Batt Capacity (Ah)',
+        ku: 'قەبارەی گشتی پاتری بە ئەمپێر-کاتژمێر (Batt Capacity Ah)',
+        defaultVal: '200 Ah',
+        rangeVal: '0 – 2000 Ah',
+        purpose: 'کۆی قەبارەی پاترییەکەت بە یەکەی (Ah) بە ئینڤێرتەرەکە دەناسێنێت بۆ ئەوەی بتوانێت ڕێژەی شەحن (SOC %) بە وردی هەژمار بکات.',
+        options: [
+          'یەک پاتری لیتیۆم 5kWh (51.2V): دابنێ 100Ah.',
+          'یەک پاتری لیتیۆم 10kWh (51.2V) یان دوو پاتری 100Ah: دابنێ 200Ah.',
+          'سێ پاتری 100Ah بە تەریب (Parallel): دابنێ 300Ah.'
+        ],
+        tip: 'تەنانەت کاتێک کێبڵی BMS بەستراوە، باشترە کۆی گشتی Ahـی پاترییەکانت بە دروستی لێرەدا بنووسیت.'
+      },
+      batt_max_charge_a: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Max A Charge (Amps)',
+        ku: 'زۆرترین ئەمپێری بارگاویکردنەوەی پاتری (Max A Charge)',
+        defaultVal: '100 A',
+        rangeVal: '0 – 185 A (بەپێی مۆدێل)',
+        purpose: 'سنووری سەرەوەی ئەو تەزووە (ئەمپێرە) دیاری دەکات کە ئینڤێرتەرەکە لە خۆر و کارەبای گشتییەوە دەینێرێتە ناو پاترییەکە.',
+        options: [
+          'بۆ پاتری ئەسید/تەڕ یان گێڵ (200Ah Lead-Acid): نابێت لە ٢٠٪ی قەبارەکەی تێپەڕێت، واتە 30A بۆ 40A دابنێ.',
+          'بۆ یەک پاتری لیتیۆم (100Ah LiFePO4): 50A تا 80A دابنێ.',
+          'بۆ پاتری لیتیۆمی گەورە (200Ah – 300Ah LiFePO4): 100A تا 120A دابنێ.'
+        ],
+        tip: 'هەندێک کەس ئەم ژمارەیە دەخەنە سەر زۆرترین ئاست (135A) لەسەر یەک پاتری بچووک کە دەبێتە هۆی گەرمبوونی پاتری و کێبڵەکان؛ هەمیشە نیوەی قەبارەی Ahـی پاتری لیتیۆمەکە (0.5C) هەڵبژێرە!'
+      },
+      batt_max_discharge_a: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Max A Discharge (Amps)',
+        ku: 'زۆرترین ئەمپێری ڕاکێشان لە پاتری (Max A Discharge)',
+        defaultVal: '120 A',
+        rangeVal: '0 – 185 A',
+        purpose: 'زۆرترین بڕی ئەمپێر دیاری دەکات کە ڕێگە دەدرێت ماڵەکە لە پاترییەکەی ڕابکێشێت لە کاتی بێ کارەباییدا.',
+        options: [
+          '100A لەسەر پاتری 51.2V: نزیکەی 5000 وات (5.0 kW) کارەبا دەدات بە ماڵەکە.',
+          '120A لەسەر پاتری 51.2V: نزیکەی 6000 وات (6.0 kW) کارەبا دەدات بە ماڵەکە.',
+          'ئەگەر پاترییەکەت تەنها یەک دانە 100Ah بێت و BMSـەکەی 100A بێت، لێرەدا لە 100A زیاتر دامەنێ تا BMSـی پاترییەکە نەکوژێتەوە.'
+        ],
+        tip: 'ئەمپێری پاتری (DC Amps) جیاوازە لە ئەمپێری کارەبای ماڵ (AC 230V Amps)! کاتێک ماڵەکەت ٢٠ ئەمپێر ڕادەکێشێت (4600W)، لە پاترییەکەوە نزیکەی ٩٢ ئەمپێر ڕادەکێشرێت (4600 ÷ 50V = 92A).'
+      },
+      batt_control_mode: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Use Batt V / Use Batt % / Lithium / No Batt',
+        ku: 'هەڵبژاردنی جۆری پاتری و شێوازی کۆنترۆڵ (Lithium / V / %)',
+        defaultVal: 'Lithium ☑ (بۆ پاتری لیتیۆم بە کێبڵی BMS)',
+        rangeVal: '4 Modes (Mutually Exclusive)',
+        purpose: 'گرنگترین بژاردەی پەڕەی پاترییە! دیاری دەکات ئایا ئینڤێرتەرەکە بە کێبڵی زیرەکی BMS قسە لەگەڵ پاتری لیتیۆم دەکات، یان بە ڤۆڵتیە (V) و ڕێژەی سەدی (%) کار دەکات، یان هەر پاتری لەسەر نییە.',
+        options: [
+          'Lithium (☑ باشترین بۆ پاتری لیتیۆم): کاتێک کێبڵی CAN یان RS485 لە نێوان پاتری (Deye, Felicity, Pylontech, Dyness...) و ئینڤێرتەرەکە بەستراوە. هەموو ڤۆڵتیەکانی شەحن خۆکارانە لەلایەن BMSـەوە کۆنترۆڵ دەکرێن.',
+          'Use Batt V (کۆنترۆڵ بە ڤۆڵتیە): کاتێک پاتری تەڕ/ئەسید/گێڵ (Tubular/Gel) بەکاردێنیت یان پاتری لیتیۆمت هەیە بەڵام کێبڵی BMS ناخوێنێتەوە.',
+          'Use Batt % (کۆنترۆڵ بە ڕێژەی سەدی بێ BMS): ئینڤێرتەرەکە خۆی ڕێژەی سەدی شەحن دەخەمڵێنێت بەبێ کێبڵی BMS.',
+          'No Batt (بێ پاتری): کاتێک دەتەوێت ئینڤێرتەرەکە تەنها وەک On-Grid بە پانێڵی خۆر و کارەبای گشتی کار بکات بەبێ بوونی هیچ پاترییەک.'
+        ],
+        tip: 'ئەگەر پاتری لیتیۆمت هەیە و کێبڵی BMS بەستراوە، هەمیشە سەح لە (Lithium) بدە؛ بەم شێوەیە پەڕەکانی تری پاتری خۆکارانە دەبن بە ڕێژەی سەدی (%) لەجیاتی ڤۆڵتیە!'
+      },
+      batt_lithium_mode: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Lithium Mode (00 – 19 Protocol Code)',
+        ku: 'کۆدی پرۆتۆکۆڵی پەیوەندی پاتری لیتیۆم (Lithium Mode)',
+        defaultVal: '00 (CAN Protocol)',
+        rangeVal: '00 to 19',
+        purpose: 'کۆدی زمانی گفتوگۆی نێوان ئینڤێرتەری Deye و مارکەی پاترییە لیتیۆمەکەت دیاری دەکات.',
+        options: [
+          'کۆدی 00 (زۆربەی پاترییەکان - CAN Bus): بۆ پاترییەکانی Deye, Pylontech, Felicity (CAN), Dyness و زۆربەی پاترییە ستانداردەکان لەسەر دەرچەی CAN.',
+          'کۆدی 12 (RS485 Protocol): بۆ ئەو پاترییانەی بە پۆرتی RS485 کار دەکەن (وەک هەندێک مۆدێلی Felicity یان Pylon RS485).',
+          'کۆدی 01 تا 19: بۆ پرۆتۆکۆڵە تایبەتەکانی تر بەپێی دەفتەری ڕێنمایی پاترییەکە.'
+        ],
+        tip: 'لە ٩٥٪ی پاترییە لیتیۆمەکانی بازاڕی کوردستان و عێراق (Deye, FelicityLPBF, Pylontech)، کۆدی 00 لەگەڵ بەستنی کێبڵەکە لە پۆرتی BMS/CAN یەکسەر دەیخوێنێتەوە!'
+      },
+      batt_activate: {
+        menu: '2. Battery Setting — پەڕەی ١ لە ٣',
+        screen: 'battery',
+        page: 0,
+        en: 'Activate Battery',
+        ku: 'بەئاگاهێنانەوەی پاتری خەوتوو (Activate Battery)',
+        defaultVal: '☑ چالاک (Recommended)',
+        rangeVal: 'ON (☑) / OFF (☐)',
+        purpose: 'کاتێک پاترییەکی لیتیۆم شەحنی دەگاتە سفر (0%) و BMSـەکەی خۆی دەکوژێنێتەوە (Sleep / Protection Mode)، ئینڤێرتەرەکە چرکە-ڤۆڵتیەیەکی کەم دەنێرێت بۆ پاترییەکە بۆ ئەوەی BMSـەکە بەئاگا بهێنێتەوە و دەست بە شەحن بکات.',
+        options: [
+          'چالاک (☑ Checked): ئەگەر پاتری بە تەواوی دابەزی و کوژایەوە، هەر کە خۆر هەڵهات یان کارەبای گشتی هاتەوە، خۆکارانە پاترییەکە هەڵدەستێنێتەوە.',
+          'ناچالاک (☐ Unchecked): ئەگەر پاتری بکوژێتەوە، دەبێت بە دەست دوگمەی سەر پاترییەکە دابگیرسێنیتەوە.'
+        ],
+        tip: 'هەمیشە سەح لە Activate Battery بدە (☑) تا لە کاتی بێ کارەبایی درێژخایەندا سیستەمەکە بۆ خۆی هەڵبستێتەوە.'
+      },
+      // --- BATTERY PAGE 2 ---
+      batt_grid_charge: {
+        menu: '2. Battery Setting — پەڕەی ٢ لە ٣',
+        screen: 'battery',
+        page: 1,
+        en: 'Grid Charge / Start (V or %) / Grid Charge A',
+        ku: 'شەحنکردنەوەی پاتری بە کارەبای گشتی (Grid Charge)',
+        defaultVal: '☑ Checked | Start: 30% | 40A',
+        rangeVal: '0 – 185 A',
+        purpose: 'ڕێگە دەدات ئینڤێرتەرەکە لە کاتی هەبوونی کارەبای گشتی (نیشتمانی) پاترییەکە بارگاوی بکاتەوە، لەگەڵ دیاریکردنی ئەو ئەمپێرەی کە بۆ شەحنکردن لە کارەبای گشتی وەردەگیرێت.',
+        options: [
+          'Grid Charge (☑): مۆڵەتی گشتی دەدات بە شەحنکردنەوەی پاتری لە کارەبای نیشتمانی.',
+          'Grid Start (30% یان 49.0V): کاتێک شەحنی پاتری دابەزی بۆ ئەم ڕێژەیە، دەست بکات بە شەحنکردن لە کارەبای گشتی.',
+          'Grid Charge A (40A): بڕی ئەمپێری شەحن لە کارەبای گشتییەوە (40A بە واتای نزیکەی 2000 وات، واتە تەنها ~9 ئەمپێر لە کارەبای گشتی 230V ڕادەکێشێت بۆ شەحنی پاتری).'
+        ],
+        tip: 'گرنگترین تێبینی: بۆ ئەوەی پاتری لە کارەبای گشتی شەحن ببێتەوە، دەبێت هەم لێرەدا سەحی (Grid Charge) لێ بدەیت، و هەم لە خشتەی (Time of Use) سەحی Grid Charge لە کاتژمێرەکاندا لێ بدەیت!'
+      },
+      batt_gen_charge: {
+        menu: '2. Battery Setting — پەڕەی ٢ لە ٣',
+        screen: 'battery',
+        page: 1,
+        en: 'Gen Charge / Start (V or %) / Gen Charge A',
+        ku: 'شەحنکردنەوەی پاتری بە مۆلیدە (Gen Charge)',
+        defaultVal: '☐ Unchecked | Start: 20% | 40A',
+        rangeVal: '0 – 185 A',
+        purpose: 'ئەگەر مۆلیدەی تایبەت یان خەتی مۆلیدەی گەڕەکت بەستبێتە سەر پۆرتی Gen، ئەم بژاردەیە ڕێگە دەدات پاترییەکە لە مۆلیدەوە شەحن وەربگرێت بە ئەمپێرێکی دیاریکراو تا جۆزەی مۆلیدەکە نەکەوێت.',
+        options: [
+          'Gen Charge (☑): چالاککردنی شەحنی پاتری لە دەرچەی مۆلیدەوە.',
+          'Gen Charge A (بۆ نموونە 25A یان 40A): سنووردارکردنی ئەمپێری شەحن تا مۆلیدەکە بارگران (Overload) نەبێت.'
+        ],
+        tip: 'ئەگەر مۆلیدەی گەڕەکت تەنها ٤ ئەمپێر یان ٥ ئەمپێرە، باشترە بە مۆلیدە پاتری شەحن نەکەیتەوە یان Gen Charge A بخەیتە سەر 10A بۆ 15A.'
+      },
+      batt_signals_tempco: {
+        menu: '2. Battery Setting — پەڕەی ٢ لە ٣',
+        screen: 'battery',
+        page: 1,
+        en: 'Grid Signal / Gen Signal / Gen Force / TEMPCO',
+        ku: 'سیگناڵی ڕێلەی مۆلیدە و قەرەبووی پلەی گەرمی (TEMPCO)',
+        defaultVal: 'TEMPCO: -5 mV/°C/Cell',
+        rangeVal: '-50 to 0 mV/°C/Cell',
+        purpose: 'کۆنترۆڵی ڕێلەی ئۆتۆماتیکی (Dry Contact) بۆ هەڵکردنی مۆلیدە دەکات، و TEMPCO ڤۆڵتیەی شەحنی پاترییە ئەسیدەکان بەپێی گەرما و سەرما ڕێکدەخات.',
+        options: [
+          'Gen Signal (☑): کاتێک شەحنی پاتری دەگاتە ئاستی Start، سویچی ئۆتۆماتیکی (ATS/Relay) دادەخات بۆ داگیرساندنی مۆلیدەی ستاندبای.',
+          'Gen Force (☑): بۆ تاقیکردنەوە و داگیرساندنی دەستیی مۆلیدەکە.',
+          'TEMPCO (-5 mV/°C/Cell): بۆ پاتری تەڕ/ئەسید بەکاردێت تا لە هاویندا ڤۆڵتیەی شەحن کەمێک دابەزێنێت؛ بۆ پاتری لیتیۆم BMS خۆی کاری پێ ناکات.'
+        ],
+        tip: 'بۆ پاتری لیتیۆم کە بە کێبڵی BMS بەستراوە، پێویست بە دەستکاریکردنی TEMPCO ناکات.'
+      },
+      // --- BATTERY PAGE 3 ---
+      batt_voltages: {
+        menu: '2. Battery Setting — پەڕەی ٣ لە ٣',
+        screen: 'battery',
+        page: 2,
+        en: 'Float V / Absorption V / Equalization V & Days/Hours',
+        ku: 'ڤۆڵتیەی پڕبوون، ڕاگیرکردن و یەکسانکردن (Float / Absorption / Equalization)',
+        defaultVal: 'Float: 55.2V | Absorption: 57.6V | Eq: 57.6V',
+        rangeVal: '40.0V – 60.0V',
+        purpose: 'ئەم ڤۆڵتیانە قۆناغەکانی بارگاویکردنەوەی پاتری دیاری دەکەن کاتێک لەسەر دۆخی (Use Batt V) کار دەکەیت (بۆ پاتری تەڕ/گێڵ یان لیتیۆم بێ کێبڵی BMS).',
+        options: [
+          'Absorption V (ڤۆڵتیەی پڕکردنی سەرەکی): بەرزترین ڤۆڵتیە کە پاترییەکە پێی دەگات تا ١٠٠٪ پڕ ببێت (بۆ لیتیۆم 16S بریتییە لە 56.0V–56.8V؛ بۆ ٤ پاتری ئەسید بریتییە لە 57.6V).',
+          'Float V (ڤۆڵتیەی پشوودان دوای پڕبوون): دوای پڕبوونی پاتری، ڤۆڵتیەکە دادەبەزێت بۆ ئەم ئاستە تا پاترییەکە نەئاوسێت (بۆ لیتیۆم 54.4V–55.0V؛ بۆ ئەسید 54.0V).',
+          'Equalization V & Hours: شەحنی بەرز بۆ پاککردنەوەی خوێی سەر تەختەی پاتری تەڕ (Tubular). بۆ پاتری لیتیۆم دەبێت Equalization Hours هەمیشە سفر (0.0 Hours) بێت!'
+        ],
+        tip: 'ئاگاداری زۆر گرنگ: ئەگەر پاتری لیتیۆم بەبێ کێبڵی BMS (لەسەر Use Batt V) بەکاردەهێنیت، هەرگیز Equalization مەخەرە کار (Hours = 0) و Absorption لە 56.4V تێمەپەڕێنە!'
+      },
+      batt_thresholds: {
+        menu: '2. Battery Setting — پەڕەی ٣ لە ٣',
+        screen: 'battery',
+        page: 2,
+        en: 'Shutdown / Low Batt / Restart (% or V)',
+        ku: 'ڕێژەی کوژانەوە، ئاگادارکردنەوە و دووبارە هەڵبوونەوەی پاتری',
+        defaultVal: 'Shutdown: 15% | Low Batt: 25% | Restart: 40%',
+        rangeVal: '0% – 100% (یان 40V – 60V)',
+        purpose: 'سێ ئاستی پاراستنی پاتری لە بەتاڵبوونەوەی تەواو دیاری دەکات. دەبێت هەمیشە بەم ڕیزبەندییە بن: Shutdown کەمتر بێت لە Low Batt، و Low Batt کەمتر بێت لە Restart.',
+        options: [
+          'Shutdown (15% یان 45.0V): کاتێک شەحنی پاتری گەیشتە ١٥٪ و کارەبای گشتی نەبوو، ئینڤێرتەرەکە کارەبای ماڵەکە دەبڕێت بۆ پاراستنی تەمەنی پاترییەکە.',
+          'Low Batt (25% یان 47.5V): ئاستی ئاگادارکردنەوە؛ کاتێک دەگاتە ٢٥٪ هێمای کەمی پاتری دەردەکەوێت.',
+          'Restart (40% یان 50.0V): دوای ئەوەی بەهۆی Shutdown کوژایەوە، ئینڤێرتەرەکە کارەبا ناداتەوە بە ماڵەکە تا شەحنی پاتری بە خۆر یان کارەبای گشتی نەگاتەوە ٤٠٪.'
+        ],
+        tip: 'یاسای زێڕینی Deye: لە خشتەی Time of Use هەرگیز ڕێژەی پاتری (Batt %) کەمتر یان یەکسان بە Shutdown دامەنێ؛ هەمیشە لانیکەم ٥٪ بۆ ١٠٪ لە سەرووی Shutdown دایبنێ!'
+      },
+      // --- 3. SYSTEM WORK MODE (PAGE 1 & PAGE 2) ---
+      work_mode_select: {
+        menu: '3. System Work Mode — پەڕەی ١ لە ٢',
+        screen: 'workmode',
+        page: 0,
+        en: 'Selling First / Zero Export To Load / Zero Export To CT',
+        ku: 'مۆدی سەرەکی کارکردن و ڕێگری لە گەڕانەوەی کارەبا (Zero Export)',
+        defaultVal: 'Zero Export To CT ☑',
+        rangeVal: '3 Modes (Mutually Exclusive)',
+        purpose: 'شێوازی مامەڵەکردنی ئینڤێرتەرەکە لەگەڵ تۆڕی کارەبای گشتی و سێنسەری CT دیاری دەکات. لە عێراق و کوردستان چونکە پێوەری زیرەک (Smart Meter) کارەبای گەڕاوە وەک سەرفکراو هەژمار دەکات یان دەیپچڕێنێت، دەبێت لەسەر Zero Export بێت.',
+        options: [
+          'Selling First (فرۆشتنی پێشینە): هەر زیادەیەکی وزەی خۆر دوای پڕبوونی پاتری ڕاستەوخۆ دەفرۆشێتەوە بە تۆڕی گشتی.',
+          'Zero Export To Load (تەنها بۆ دەرچەی Load): ئینڤێرتەرەکە تەنها کارەبا دەدات بەو ئامێرانەی بە دەرچەی Load/Backupـی ئینڤێرتەرەکەوە بەستراون و هیچ کارەبایەک نانێرێتەوە بۆ دەرچەی Grid.',
+          'Zero Export To CT (باشترین و پێشکەوتووترین ☑): بە یارمەتی سێنسەری CT، کارەبای خۆر دەدات هەم بە بارەکانی ناو ئینڤێرتەر (Load) و هەم بە بارە قورسەکانی دەرەوەی ئینڤێرتەر (سپلیت و گیزەری سەر تۆڕی گشتی) بەبێ ئەوەی هیچ کارەبایەک بگەڕێتەوە بۆ پێوەرەکەی دەرەوە!'
+        ],
+        tip: 'ئەگەر سێنسەری CTـت لەسەر کێبڵی سەرەکی پێوەرەکە بەستووە، سەح لە (Zero Export To CT) بدە؛ ئەگەر سێنسەری CTـت نەبەستووە و هەموو ماڵەکەت لەسەر دەرچەی Loadـی ئینڤێرتەرەکەیە، سەح لە (Zero Export To Load) بدە!'
+      },
+      work_zero_export_power: {
+        menu: '3. System Work Mode — پەڕەی ١ لە ٢',
+        screen: 'workmode',
+        page: 0,
+        en: 'Zero Export Power (20W) & Solar Sell / Max Sell Power',
+        ku: 'بڕی پاراستنی گەڕانەوەی کارەبا (Zero Export Power = 20W)',
+        defaultVal: '20 W',
+        rangeVal: '0 – 500 W',
+        purpose: 'بۆ ئەوەی ١٠٠٪ دڵنیابیت کە لە کاتی کوژانەوەی لەناکاوی سپلیتێک هیچ کارەبایەک ناگەڕێتەوە بۆ پێوەری زیرەکی حکومی، ئینڤێرتەرەکە هەمیشە بڕێکی زۆر کەم (بۆ نموونە 20 وات) لە تۆڕی گشتییەوە ڕادەکێشێت وەک بەربەستی سەلامەتی.',
+        options: [
+          'Zero Export Power = 20W بۆ 40W: ستانداردترین ژمارەیە کە ڕێگری تەواو لە گەڕانەوەی کارەبا دەکات.',
+          'Solar Sell (☐ ناچالاک بۆ کوردستان): ئەگەر چالاک بکرێت، تەنانەت لە دۆخی Zero Export To CTـشدا کارەبای زیادەی خۆر دەنێرێتەوە بۆ تۆڕ؛ بۆیە لە عێراق و کوردستان دەبێت سەحی Solar Sell لاببرێت (☐)!'
+        ],
+        tip: 'زۆر گرنگ: لە کوردستان و عێراق دڵنیابە کە چوارگۆشەی (Solar Sell) بەتاڵە (☐) و (Zero Export Power) لەسەر 20W داندراوە تا پێوەری زیرەک هیچ کێشەیەکت بۆ دروست نەکات.'
+      },
+      work_energy_pattern: {
+        menu: '3. System Work Mode — پەڕەی ١ لە ٢',
+        screen: 'workmode',
+        page: 0,
+        en: 'Energy Pattern: Batt First vs Load First & Max Solar Power',
+        ku: 'ئەولەویەتی دابەشکردنی وزەی خۆر (Batt First یان Load First)',
+        defaultVal: 'Batt First ☑ (یان Load First)',
+        rangeVal: 'Batt First / Load First',
+        purpose: 'دیاری دەکات کاتێک لە بەیانیاندا خۆر هەڵدێت، ئایا وزەی تەختە خۆرییەکان سەرەتا بچێت بۆ پڕکردنەوەی پاترییەکە یان سەرەتا بچێت بۆ بەکاربردنی ناوماڵەکە.',
+        options: [
+          'Batt First (ئەولەویەت بۆ پاتری ☑): وزەی خۆر سەرەتا پاترییەکە پڕ دەکاتەوە (بەو ڕادەیەی لە Time of Use ڕێگە دراوە) و زیادەکەی دەچێت بۆ ماڵەکە. ئەمە بۆ شوێنێک کە کارەبای گشتی زوو زوو دەبڕێت زۆر باشە.',
+          'Load First (ئەولەویەت بۆ باری ماڵ): وزەی خۆر سەرەتا پێداویستی ماڵەکە دابین دەکات بۆ ئەوەی هیچ کارەبایەک لە تۆڕی گشتی نەکڕیت، و هەر چەندی مایەوە دەچێتە ناو پاتری.'
+        ],
+        tip: 'لە کوردستان کە بڕانی کارەبا زۆرە، زۆربەی ئەندازیاران (Batt First) یان (Load First لەگەڵ خشتەی Time of Use) هەڵدەبژێرن تا پێش ئێوارە پاترییەکە ١٠٠٪ پڕ بووبێت.'
+      },
+      work_peak_shaving: {
+        menu: '3. System Work Mode — پەڕەی ١ لە ٢',
+        screen: 'workmode',
+        page: 0,
+        en: 'Grid Peak Shaving & Power (W)',
+        ku: 'دیاریکردنی سەقفی ڕاکێشانی ئەمپێر لە کارەبای گشتی (Grid Peak Shaving)',
+        defaultVal: '☐ ناچالاک | 4000 W',
+        rangeVal: '0 – 16000 W',
+        purpose: 'تایبەتمەندییەکی زۆر نایابە بۆ ئەو ماڵانەی جۆزەی زیرەکیان سنووردارە (بۆ نموونە جۆزەی ٢٠ ئەمپێر واتە 4600W). کاتێک ماڵەکە زیاتر لە 4000W کارەبا ڕادەکێشێت، ئینڤێرتەرەکە ناهێڵێت لە 4000W زیاتر لە تۆڕی گشتی ڕابکێشرێت و باقییەکەی لە پاتری و خۆرەوە تەواو دەکات!',
+        options: [
+          'Grid Peak Shaving چالاک بێت (☑) و Power = 4000W: ئەگەر ماڵەکەت 6000W کارەبای بوێت، 4000W لە کارەبای گشتی وەردەگرێت و 2000W لە پاترییەوە تێکەڵ دەکات تا جۆزەکەت نەکەوێت.',
+          'ناچالاک (☐): هیچ سنوورێک لەسەر ڕاکێشانی کارەبای گشتی دانانرێت.'
+        ],
+        tip: 'ئەگەر جۆزەی کارەبای گشتی یان مۆلیدەکەت سنووردارە، دەتوانیت بە Grid Peak Shaving و Gen Peak Shaving ڕێگری تەواو لە کەوتنی جۆزە بکەیت!'
+      },
+      // --- SYSTEM WORK MODE PAGE 2: TIME OF USE ---
+      work_tou_table: {
+        menu: '3. System Work Mode — پەڕەی ٢ لە ٢ (Time of Use)',
+        screen: 'workmode',
+        page: 1,
+        en: 'Time of Use (6 Time Slots Table + Mon–Sun)',
+        ku: 'خشتەی زیرەکی کاتەکانی بەکارهێنان و شەحنی پاتری (Time of Use)',
+        defaultVal: 'Time of Use ☑ Checked (6 Slots)',
+        rangeVal: '00:00 – 24:00 (6 Slots)',
+        purpose: 'بەناوبانگترین و گرنگترین خشتەی ئینڤێرتەری Deye! ڕۆژەکە دابەش دەکات بۆ ٦ ماوەی کاتی (Slot 1 تا Slot 6). لە هەر ماوەیەکدا دیاری دەکەیت تا چەند لە سەدی پاتری (% Batt) ڕێگەپێدراوە بەکاربهێنرێت لە کاتی بوونی کارەبای گشتیدا، یان لە کام کاتژمێردا بە کارەبای گشتی شەحن بکرێتەوە.',
+        options: [
+          'ستوونی Grid Charge (☑): لە هەر کاتژمێرێکدا سەحی لێ بدەیت، ئەگەر شەحنی پاتری لە ڕێژەی ستوونی (Batt %) کەمتر بێت، ئینڤێرتەرەکە بە کارەبای گشتی شەحنی دەکاتەوە تا دەگاتە ئەو ڕێژەیە.',
+          'ستوونی Gen (☑): هەمان کار دەکات بەڵام بۆ شەحنکردنەوە لە ڕێگەی مۆلیدەوە.',
+          'ستوونی Time (Start - End): کاتی دەستپێکردن و کۆتایی هەر ماوەیەک (دەبێت زنجیرەیی بێت و ٢٤ کاتژمێرەکە تەواو بکات).',
+          'ستوونی Power (W): زۆرترین توانای وات کە ڕێگە دەدرێت پاترییەکە لەو کاتژمێرەدا بیدات بە ماڵەکە.',
+          'ستوونی Batt (% یان V): ئەو ئاستەی شەحنی پاتری کە دەتەوێت لەو کاتژمێرەدا پاترییەکە پێی بگات یان لەوە کەمتر دانەبەزێت کاتێک کارەبای گشتی هەیە.'
+        ],
+        tip: 'چۆنیەتی کارکردنی Time of Use بە کورتی: ئەگەر لە کاتژمێر 01:00 بۆ 05:00 ڕێژەی Batt دابنێیت لەسەر 40% و سەحی Grid Charge لێ بدەیت، لە شەودا کارەبای گشتی تەنها تا 40% پاترییەکە پڕ دەکاتەوە و باقییەکەی (40% بۆ 100%) هەڵدەگرێت تا بەیانی بە خۆڕایی بە تیشکی خۆر پڕ ببێتەوە!'
+      },
+      // --- 4. GRID SETTING (3 PAGES) ---
+      grid_standard_type: {
+        menu: '4. Grid Setting — پەڕەی ١ لە ٣',
+        screen: 'grid',
+        page: 0,
+        en: 'Grid Standard / Grid Frequency (50Hz) / Grid Type / Grid Level',
+        ku: 'ستانداردی تۆڕی کارەبا، فریکوێنسی 50Hz و ڤۆڵتیەی 230V',
+        defaultVal: 'General Standard | 50Hz | Single Phase | 230V',
+        rangeVal: '220V/230V/240V | 50Hz/60Hz',
+        purpose: 'تایبەتمەندییە بنەڕەتییەکانی کارەبای وڵاتەکە (ڤۆڵتیە و هێرتز و فەیز) دیاری دەکات.',
+        options: [
+          'Grid Mode / Standard (General Standard): لە عێراق و کوردستان هەمیشە (General Standard) باشترینە چونکە مەودای لێبووردەیی بەرامبەر هەڵبەز و دابەزی کارەبای نیشتمانی و مۆلیدە فراوانترە.',
+          'Grid Frequency (50 Hz ☑): کارەبای عێراق و کوردستان 50 هێرتزە (هەرگیز مەیخە سەر 60Hz!).',
+          'Grid Type & Level (Single Phase / 230V): بۆ مۆدێلەکانی LP1 تەک فەیز 230V هەڵدەبژێردرێت (بۆ مۆدێلی سێ فەیز LP3 سێ فەیز 230/400V هەڵدەبژێردرێت).'
+        ],
+        tip: 'ئەگەر ئینڤێرتەرەکەت زوو زوو کارەبای نیشتمانی یان مۆلیدە ڕەت دەکاتەوە، دڵنیابە کە Grid Standard لەسەر (General Standard)ـە نەک VDE4105 یان G99.'
+      },
+      grid_voltage_freq_limits: {
+        menu: '4. Grid Setting — پەڕەی ٢ لە ٣',
+        screen: 'grid',
+        page: 1,
+        en: 'Reconnection Time / Grid V Low & High / Grid F Low & High / PF',
+        ku: 'سنووری قبوڵکردنی نزمترین و بەرزترین ڤۆڵتیە و هێرتزی کارەبا',
+        defaultVal: 'V: 185V–265V | F: 47.5Hz–51.5Hz | Reconnect: 60s',
+        rangeVal: '170V–270V / 45Hz–55Hz',
+        purpose: 'دیاری دەکات ئینڤێرتەرەکە تا چەند دابەزینی ڤۆڵتیەی کارەبای گشتی (یان ناجێگیری هێرتزی مۆلیدە) قبوڵ بکات پێش ئەوەی بپچڕێت و بچێتە سەر پاتری.',
+        options: [
+          'Grid V Low (185.0V) & Grid V High (265.0V): ئەگەر کارەبای گەڕەکەکەت زۆر نزمە (بۆ نموونە دادەبەزێت بۆ 180V)، دەتوانیت Grid V Low بهێنیتە خوارەوە بۆ 175V تا ئینڤێرتەرەکە کارەبای نیشتمانی قبوڵ بکات.',
+          'Grid F Low (47.5Hz) & Grid F High (51.5Hz): ئەگەر مۆلیدەی گەڕەک هێرتزەکەی ناجێگیرە، دەتوانیت مەوداکە بکەیت بە 47.0Hz تا 52.5Hz.',
+          'Reconnection Time (60 s): کاتی چاوەڕوانی (٦٠ چرکە) دوای هاتنەوەی کارەبای گشتی پێش ئەوەی ئینڤێرتەرەکە پەیوەست ببێتەوە تا دڵنیابێت کارەباکە جێگیرە.'
+        ],
+        tip: 'هۆکاری سەرەکی کارنەکردنی مۆلیدەی گەڕەک لەسەر ئینڤێرتەری Deye ئەوەیە کە هێرتزی مۆلیدەکە دەگاتە 52Hz یان 47Hz؛ بە فراوانکردنی Grid F Low بۆ 47.0Hz و Grid F High بۆ 52.5Hz کێشەکە چارەسەر دەبێت!'
+      },
+      grid_protections_p3: {
+        menu: '4. Grid Setting — پەڕەی ٣ لە ٣',
+        screen: 'grid',
+        page: 2,
+        en: 'FW Droop / Over Freq Start / VW / QU / HVRT-LVRT / Soft Start',
+        ku: 'پاراستنی پێشکەوتووی فریکوێنسی F(W) و هەڵبوونی نەرم (Soft Start)',
+        defaultVal: 'FW ☑ (50.2Hz) | Soft Start ☑',
+        rangeVal: 'Grid Compliance Curves',
+        purpose: 'کۆمەڵێک تایبەتمەندی پاراستنی تۆڕ و کەمکردنەوەی هێزی بەرهەمهاتوون کاتێک فریکوێنسی یان ڤۆڵتیە لە سنووری ئاسایی بەرزتر دەبێتەوە.',
+        options: [
+          'FW (Frequency-Watt Droop ☑): کاتێک فریکوێنسی لە 50.2Hz تێدەپەڕێت (بەتایبەت لە کاتی AC Coupling)، ئینڤێرتەرەکە توانای دەرچوون بە شێوەی پلەبەندی کەم دەکاتەوە.',
+          'Soft Start (☑): دوای هاتنەوەی کارەبا، توانای ئینڤێرتەرەکە بە نەرمی و هێواشی بەرز دەکاتەوە نەک بە لێدانێکی لەناکاو.',
+          'VW / QU / HVRT-LVRT: بۆ کۆمپانیاکانی کارەبای ئەوروپا بەکاردێت و لە هەرێمی کوردستان بە ناچالاکی (☐) بەجێدەهێڵرێت.'
+        ],
+        tip: 'سەحی (Soft Start) و (FW) بە چالاکی بهێڵەرەوە بۆ سەلامەتی بوردی ئینڤێرتەرەکە.'
+      },
+      // --- 5. GEN PORT USE (GENERATOR / SMART LOAD / MICRO INV) ---
+      gen_port_mode: {
+        menu: '5. Gen Port Use (بەکارهێنانی دەرچەی مۆلیدە)',
+        screen: 'genport',
+        page: 0,
+        en: 'Gen Port Mode: Generator Input vs Smart Load Output vs Micro Inv Input',
+        ku: 'دیاریکردنی ئەرکی دەرچەی ناوەڕاست (Gen Port: مۆلیدە یان Smart Load)',
+        defaultVal: 'Smart Load Output ☑',
+        rangeVal: '3 Modes (Mutually Exclusive)',
+        purpose: 'پۆرتی ناوەڕاستی ئینڤێرتەری Deye (کە نووسراوە GEN) پۆرتێکی فرەکارەیە و دەتوانیت یەکێک لەم ٣ ئەرکە جیاوازەی پێ بسپێریت:',
+        options: [
+          'Generator Input (تێچووی مۆلیدە): کاتێک وایەری مۆلیدە دەبەستیتە سەر ئەم پۆرتە بۆ ئەوەی ئینڤێرتەرەکە بزانێت کەی مۆلیدەیە و کەی کارەبای گشتییە.',
+          'Smart Load Output (دەرچەی زیرەکی باری قورس ☑ — زۆر باو لە کوردستان!): پۆرتی GEN دەگۆڕێت لە تێچووەوە بۆ دەرچوون (Output)! واتە دەتوانیت سپلیت، گیزەر و ئامێرە قورسەکانی ماڵەکە بخەیتە سەر ئەم پۆرتە؛ هەتا پاتری پڕ بێت و خۆر هەبێت یان کارەبای گشتی هەبێت کار دەکەن، و هەر کە کارەبا بڕا و پاتری دابەزی بۆ ٥٠٪، خۆکارانە تەنها باری قورسەکە دەکوژێنێتەوە و ڕووناکی و سەلاجەی ماڵەکەت ناپچڕێت!',
+          'Micro Inv Input (AC Coupling): کاتێک ئینڤێرتەرێکی کۆنی On-Gridـت هەیە و دەتەوێت بیبەستیتە سەر پۆرتی GEN بۆ زیادکردنی توانای پانێڵی خۆر.'
+        ],
+        tip: 'لە ٨٠٪ی ماڵەکانی کوردستان پۆرتی GEN دەخرێتە سەر (Smart Load Output) بۆ جیاکردنەوەی خەتی قورس (سپلیت) لە خەتی ڕووناکی و پلاکی ئاسایی!'
+      },
+      gen_smart_load_params: {
+        menu: '5. Gen Port Use (Smart Load Settings)',
+        screen: 'genport',
+        page: 0,
+        en: 'Smart Load OFF Batt / ON Batt / Solar Power / On Grid Always On',
+        ku: 'ڕێکخستنی وردی دەرچەی زیرەکی باری قورس (Smart Load Parameters)',
+        defaultVal: 'OFF: 50% | ON: 80% | Solar: 1000W | On Grid Always On ☑',
+        rangeVal: '0% – 100% / 0 – 12000W',
+        purpose: 'مەرجەکانی هەڵبوون و کوژانەوەی خەتی دووەم (باری قورس / سپلیت) لەسەر پۆرتی GEN دیاری دەکات.',
+        options: [
+          'Smart Load ON Batt (80%): کاتێک شەحنی پاتری گەیشتە ٨٠٪ و خۆر هەبوو، کارەبا بدات بە خەتی باری قورس (سپلیت/گیزەر).',
+          'Smart Load OFF Batt (50%): کاتێک شەحنی پاتری دابەزی بۆ ٥٠٪، یەکسەر کارەبای خەتی قورس ببڕێت تا آنەوەی شەحنەکە بۆ شەو و ڕووناکی ماڵەکە بمێنێتەوە.',
+          'Solar Power (1000W): مەرجی کەمترین بەرهەمی خۆر بۆ هەڵبوونی Smart Load لە کاتی بێ کارەباییدا (ئەگەر بتەوێت تەنها بە پشتبەستن بە ڕێژەی پاتری هەڵبێت، ئەم ژمارەیە بکە بە 0W یان 500W).',
+          'On Grid Always On (☑): کاتێک کارەبای نیشتمانی (Grid) هەیە، خەتی قورس هەمیشە کارەبای هەبێت بێ گوێدانە ڕێژەی پاتری.'
+        ],
+        tip: 'دەبێت هەمیشە ژمارەی (Smart Load ON Batt) گەورەتر بێت لە (Smart Load OFF Batt)، بۆ نموونە ON = 80% و OFF = 50%.'
+      },
+      gen_input_params: {
+        menu: '5. Gen Port Use (Generator & Micro Inv)',
+        screen: 'genport',
+        page: 1,
+        en: 'Gen Max Run Time / Gen Down Time / Micro Inv Input OFF & ON',
+        ku: 'ڕێکخستنی کاتی کارکردنی مۆلیدە و ئینڤێرتەری یاریدەدەر (Micro Inv)',
+        defaultVal: 'Run: 12.0h | Down: 2.0h | Micro OFF: 95% / ON: 80%',
+        rangeVal: '0–24h / 50–55Hz',
+        purpose: 'کاتی کارکردن و پشوودانی مۆلیدەی تایبەت و کۆنترۆڵی کوژاندنەوەی ئینڤێرتەری On-Grid لەسەر پۆرتی GEN ڕێکدەخات.',
+        options: [
+          'Gen Max Run Time (12.0h) & Gen Down Time (2.0h): زۆرترین کاتی کارکردنی بەردەوامی مۆلیدە و کاتی پشوودانی بۆ ساردبوونەوە.',
+          'Micro Inv Input OFF (95%) & ON (80%): لە کاتی بەکارهێنانی AC Coupling، کاتێک پاتری دەگاتە ٩٥٪ فریکوێنسی بەرز دەکاتەوە بۆ (AC Couple Frz High = 52.0Hz) بۆ ئەوەی ئینڤێرتەرە On-Gridـەکە بوەستێنێت تا پاتری تێک نەچێت.'
+        ],
+        tip: 'لە کاتی بەکارهێنانی Micro Inv Input، هەمیشە OFF لەسەر 95% دابنێ نەک 100% بۆ ئەوەی فریای وەستاندنی ئینڤێرتەرە زیادەکە بکەوێت پێش پڕبوونی تەواوی پاتری.'
+      },
+      // --- 6. ADVANCED FUNCTION (2 PAGES) ---
+      adv_safety_bms_island: {
+        menu: '6. Advanced Function — پەڕەی ١ لە ٢',
+        screen: 'advanced',
+        page: 0,
+        en: 'Signal Island Mode / BMS_Err_Stop / Solar Arc Fault',
+        ku: 'ئەرزی ئۆتۆماتیکی (Signal Island Mode) و وەستان لە کاتی هەڵەی BMS',
+        defaultVal: 'Signal Island Mode ☑ | BMS_Err_Stop ☑',
+        rangeVal: 'Safety Protections',
+        purpose: 'سێ ڕێکخستنی زۆر گرنگی سەلامەتی کارەبا و پاراستنی پاتری لیتیۆم لەخۆدەگرێت:',
+        options: [
+          'Signal Island Mode (☑ چالاک بێت): کاتێک کارەبای گشتی دەبڕێت (Off-Grid)، ڕێلەی ناوخۆیی ئینڤێرتەرەکە هێڵی سارد (Neutral - N)ی دەرچەی Load بە ئەرزی (PE/Ground) دەبەستێتەوە. ئەمە ڕێگری دەکات لە هەبوونی کارەبای وەهمی (Floating Neutral / گەزۆ لەسەر بۆری و ئامێرەکان) لە کاتی بێ کارەباییدا!',
+          'BMS_Err_Stop (☑ چالاک بێت بۆ لیتیۆم): ئەگەر کێبڵی BMS لە نێوان پاتری و ئینڤێرتەر پچڕا، ئینڤێرتەرەکە دەوەستێت و کۆدی F58 نیشان دەدات تا پاترییەکە بێ چاودێری شەحن وەرنەگرێت. (ئەگەر سەحەکەی لابەریت، کۆدی F58 لادەچێت و بە ڤۆڵتیە بەردەوام دەبێت).',
+          'Solar Arc Fault & Clear Arc_Fault: هەستەوەری شەرارە و ئاگرکەوتنەوە لە وایەری پانێڵەکانی خۆر (تەنها لە کاتی ڕوودانی کۆدی F63 بەکاردێت بۆ پاککردنەوەی هەڵەکە).'
+        ],
+        tip: 'ئەگەر کۆدی F58 لەسەر شاشەی ئینڤێرتەرەکەت دەرکەوت، واتە (BMS_Err_Stop) چالاکە و کێبڵی BMS پچڕاوە یان کۆدی Lithium Mode هەڵەیە!'
+      },
+      adv_ct_meter_asymmetric: {
+        menu: '6. Advanced Function — پەڕەی ١ لە ٢',
+        screen: 'advanced',
+        page: 0,
+        en: 'Ex_Meter For CT / CT Ratio (2000:1) / Asymmetric Phase Feeding',
+        ku: 'ڕێکخستنی سێنسەری CT، ڕێژەی 2000:1 و دابەشکردنی ناهاوسەنگی فەیزەکان',
+        defaultVal: 'CT Ratio: 2000:1 | Ex_Meter For CT ☑',
+        rangeVal: 'CT Ratio 1000:1 – 3000:1',
+        purpose: 'خوێندنەوەی سێنسەری CT یان پێوەری زیرەکی دەرەکی (Chint / Eastron Smart Meter) ڕێکدەخات.',
+        options: [
+          'CT Ratio (2000:1): ئەو سێنسەرە ڕەشەی (CT Clamp) کە لەناو کارتۆنی ئینڤێرتەری Deye دایە، ڕێژەکەی 2000:1ـە (واتە 100A:50mA). دەبێت هەمیشە لەسەر 2000 بمێنێتەوە مەگەر سێنسەرێکی گەورەتری دەرەکیت بەستبێت.',
+          'Ex_Meter For CT: چالاککردنی خوێندنەوەی CT یان Smart Meter.',
+          'Asymmetric Phase Feeding (بۆ مۆدێلی سێ فەیز SG04LP3): ڕێگە دەدات ئینڤێرتەرە سێ فەیزەکە بۆ هەر فەیزێک (L1, L2, L3) بەپێی قورسی بارەکەی خۆی کارەبای جیاواز بنێرێت تا هیچ فەیزێک کارەبا نەگەڕێنێتەوە!'
+        ],
+        tip: 'لە مۆدێلی سێ فەیزی Deye (وەک 12K-SG04LP3)، هەمیشە سەح لە (Asymmetric Phase Feeding) بدە بۆ ئەوەی هەر سێ فەیزەکەی ماڵەکەت بە وردی Zero Export بکات.'
+      },
+      adv_parallel_ups: {
+        menu: '6. Advanced Function — پەڕەی ٢ لە ٢',
+        screen: 'advanced',
+        page: 1,
+        en: 'Parallel (Master/Slave, Modbus SN) / Gen Peak-Shaving / UPS Delay / Low Noise',
+        ku: 'بەستنی چەند ئینڤێرتەرێک بەیەکەوە (Parallel) و کەمکردنەوەی دەنگی پانکه',
+        defaultVal: 'Parallel ☐ | UPS Delay: 0s | Low Noise ☑',
+        rangeVal: 'Modbus SN 01–16',
+        purpose: 'بۆ بەستنی ٢ تا ١٦ ئینڤێرتەری Deye بەیەکەوە (Parallel)، یان کۆنترۆڵکردنی سەقفی ئەمپێری مۆلیدە و دەنگی پانکەکان بەکاردێت.',
+        options: [
+          'Parallel (Master / Slave / Modbus SN): ئەگەر تەنها یەک ئینڤێرتەرت هەیە، دەبێت Parallel بە تەواوی ناچالاک بێت (☐)! ئەگەر دوو ئینڤێرتەرت بەیەکەوە بەستووە، هەردووکیان سەحی Parallel دەدرێت، یەکەمیان دەکرێتە Master (Modbus SN = 01) و دووەمیان دەکرێتە Slave (Modbus SN = 02).',
+          'Gen Peak-Shaving (Power W): ناهێڵێت لەو واتەی دیاری دەکەیت زیاتر لە مۆلیدە ڕابکێشرێت و باقییەکەی لە پاترییەوە تەواو دەکات.',
+          'UPS Delay Time (0 s): لەسەر 0s دایبنێ بۆ ئەوەی لە کاتی بڕانی کارەبادا لە کەمتر لە ٤ میلی-چرکەدا (4ms) کارەبا بگۆڕێت بێ ئەوەی کۆمپیوتەر و تەلەفزیۆن بکوژێتەوە.',
+          'Low Noise Mode (☑): کارکردنی ئارامتر و کەمکردنەوەی ژاوەژاوی فێنککەرەوە و ترانسفۆرمەر.'
+        ],
+        tip: 'هەڵەیەکی زۆر باو: ئەگەر تەنها یەک ئینڤێرتەرت هەبێت و بە هەڵە سەح لە (Parallel) بدەیت، ئینڤێرتەرەکە یەکسەر کۆدی هەڵەی F29 یان F41 دەدات و کار ناکات!'
+      },
+      // --- 7. DEVICE INFO & FAULT CODES ---
+      device_info_overview: {
+        menu: '7. Device Info & Faults — پەڕەی ١ لە ٢',
+        screen: 'device_info',
+        page: 0,
+        en: 'Device Info (SN, MAIN Firmware, HMI Firmware, Temps)',
+        ku: 'ناسنامەی ئینڤێرتەر، ڤێرژنی سۆفتوێر و پلەی گەرمی ناوخۆیی',
+        defaultVal: 'HMI: 0000-C362 | MAIN: 2005-1138',
+        rangeVal: 'Read-Only Diagnostics',
+        purpose: 'زانیاری تەکنیکی ئامێرەکە پیشان دەدات کە بۆ ئەپدەیتکردنی فێرموێر لە ڕێگەی Deye Support و چاودێریکردنی گەرمی ئینڤێرتەرەکە بەکاردێت.',
+        options: [
+          'Serial Number (ID): ژمارەی ١٠ ڕەقەمی تایبەت بە ئینڤێرتەرەکە.',
+          'MAIN Ver & HMI Ver: ڤێرژنی سۆفتوێری بوردی سەرەکی (MAIN) و شاشەی لەمسەکە (HMI).',
+          'DC / AC Heat Sink Temp: پلەی گەرمی ناوەوەی ئینڤێرتەرەکە (ئاسایی لە نێوان 30°C تا 60°C دایە).'
+        ],
+        tip: 'ئەگەر بتەوێت لە ڕێگەی شەریکەی Deye ئەپدەیتی سۆفتوێر (Remote Firmware Upgrade) بۆ ئینڤێرتەرەکەت داوا بکەیت، وێنەی ئەم پەڕەیەیان بۆ دەنێریت.'
+      },
+      fault_codes_guide: {
+        menu: '7. Device Info & Faults — پەڕەی ٢ لە ٢ (کۆدی هەڵەکان)',
+        screen: 'device_info',
+        page: 1,
+        en: 'Deye Official Fault & Warning Codes (F13, F18, F29, F56, F58, W31)',
+        ku: 'ڕێبەری تەواوی کۆدەکانی هەڵە و چارەسەرکردنیان (Fault & Warning Codes)',
+        defaultVal: 'No Fault (Normal)',
+        rangeVal: 'F01–F64 & W01–W32',
+        purpose: 'لەم پەڕەیەدا گرنگترین کۆدەکانی هەڵەی ئینڤێرتەری Deye ڕوونکراونەتەوە کە لە کاتی کارکردندا ڕەنگە تووشی ببیت، لەگەڵ ڕێگەی چارەسەرکردنی دەستبەجێی هەر یەکێکیان:',
+        options: [
+          'F58 (BMS Communication Fault): پچڕانی پەیوەندی نێوان پاتری لیتیۆم و ئینڤێرتەر. چارەسەر: کێبڵی CAN/RS485 بپشکنە، دڵنیابە Lithium Mode لەسەر 00 یان 12 دروستە، یان ئەگەر کێبڵ نەبەستراوە سەحی BMS_Err_Stop لابەرە.',
+          'F56 (DC Busbar Voltage Too Low): دابەزینی زۆری ڤۆڵتیەی پاتری یان ڕاکێشانی بارێکی لەناکاو کاتێک شەحنی پاتری زۆر کەمە. چارەسەر: بهێڵە پاترییەکە بە خۆر یان کارەبای گشتی شەحن وەربگرێت و دڵنیابە سەری کێبڵەکانی پاتری شل نین.',
+          'F18 (AC Overcurrent Fault - Hardware): ڕاکێشانی کارەبایەکی زۆر زیاتر لە توانای ئینڤێرتەرەکە یان شۆرت لە خەتی دەرچوون (Load). چارەسەر: ئامێرە قورسەکان کەم بکەرەوە، جۆزەی دەرچوون بپشکنە و ئینڤێرتەرەکە ڕیستارت بکەرەوە.',
+          'F13 (Working Mode Change / Grid Mode Changed): گۆڕانی لەناکاوی مۆدی کارکردن یان فەیز. چارەسەر: زۆربەی کات خۆکارانە دوای ٣٠ چرکە چاک دەبێتەوە، یان ئینڤێرتەرەکە بکوژێنەرەوە و دایبگیرسێنەرەوە.',
+          'F29 (Parallel CANBus Fault): هەڵەی پەیوەندی نێوان دوو ئینڤێرتەر. چارەسەر: ئەگەر تەنها یەک ئینڤێرتەرت هەیە، بچۆ Advanced Function و سەحی Parallel لابەرە!',
+          'W31 (Grid Frequency / Voltage Warning): ناجێگیری هێرتز یان ڤۆڵتیەی کارەبای نیشتمانی یان مۆلیدە. چارەسەر: لە Grid Setting ستانداردەکە بکە بە General Standard و مەودای هێرتز فراوان بکە (47.0Hz – 52.5Hz).'
+        ],
+        tip: 'دەتوانیت کلیک لەسەر هەر کۆدێکی ناو شاشەکە بکەیت بۆ ئەوەی لەسەر شاشەی سەرەکی و گڵۆپی Alarm تاقی بکەیتەوە!'
+      }
+    };
+    // Map each screen + page to the list of parameter explanation keys visible on that page
+    const SCREEN_PARAM_KEYS = {
+      'home_0': ['home_overview', 'deye_hardware_overview', 'led_dc', 'led_ac', 'led_normal', 'led_alarm', 'telemetry_pv', 'telemetry_batt', 'telemetry_grid', 'telemetry_load'],
+      'telemetry_pv_0': ['telemetry_pv', 'home_overview'],
+      'telemetry_batt_0': ['telemetry_batt', 'batt_control_mode', 'batt_lithium_mode'],
+      'telemetry_grid_0': ['telemetry_grid', 'work_mode_select', 'adv_ct_meter_asymmetric'],
+      'telemetry_load_0': ['telemetry_load', 'gen_port_mode', 'gen_smart_load_params'],
+      'setup_0': ['setup_overview', 'basic_time_sync', 'batt_control_mode', 'work_mode_select', 'grid_standard_type', 'gen_port_mode', 'adv_safety_bms_island', 'fault_codes_guide'],
+      'basic_0': ['basic_time_sync', 'basic_beep', 'basic_auto_dim', 'basic_factory_reset', 'basic_lock_changes'],
+      'battery_0': ['batt_capacity', 'batt_max_charge_a', 'batt_max_discharge_a', 'batt_control_mode', 'batt_lithium_mode', 'batt_activate'],
+      'battery_1': ['batt_grid_charge', 'batt_gen_charge', 'batt_signals_tempco'],
+      'battery_2': ['batt_voltages', 'batt_thresholds'],
+      'workmode_0': ['work_mode_select', 'work_zero_export_power', 'work_energy_pattern', 'work_peak_shaving'],
+      'workmode_1': ['work_tou_table'],
+      'grid_0': ['grid_standard_type'],
+      'grid_1': ['grid_voltage_freq_limits'],
+      'grid_2': ['grid_protections_p3'],
+      'genport_0': ['gen_port_mode', 'gen_smart_load_params'],
+      'genport_1': ['gen_input_params'],
+      'advanced_0': ['adv_safety_bms_island', 'adv_ct_meter_asymmetric'],
+      'advanced_1': ['adv_parallel_ups'],
+      'device_info_0': ['device_info_overview'],
+      'device_info_1': ['fault_codes_guide']
+    };
+    /* ==========================================================================
+       3. AUDIO FEEDBACK (AUTHENTIC DEYE TOUCH / BUTTON BEEP)
+       ========================================================================== */
+    let audioCtx = null;
+    function playDeyeBeep(freq = 2450, durationMs = 45) {
+      if (!STATE.settings.beep) return; // Mutes if user unchecks "Beep" in Basic Setting!
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationMs / 1000);
+      } catch (e) {
+        // Ignore audio context restrictions
+      }
+    }
+    /* ==========================================================================
+       4. ENERGY FLOW & HARDWARE LED ENGINE
+       ========================================================================== */
+    function recalculateEnergyBalance() {
+      const t = STATE.telemetry;
+      const pv = Number(t.pvKw) || 0;
+      const load = Number(t.loadKw) || 3.05;
+      // Update PV1 & PV2 split
+      t.pv1W = Math.round(pv * 1000 * 0.53);
+      t.pv2W = Math.round(pv * 1000 * 0.47);
+      t.pv1V = pv > 0.1 ? 382.4 : 12.0;
+      t.pv2V = pv > 0.1 ? 368.0 : 11.5;
+      t.pv1I = pv > 0.1 ? +(t.pv1W / t.pv1V).toFixed(1) : 0.0;
+      t.pv2I = pv > 0.1 ? +(t.pv2W / t.pv2V).toFixed(1) : 0.0;
+      // Conversion loss ~0.19 kW so 6.04 PV and 3.05 Load leaves -2.80 kW charging battery (exact photo values!)
+      const loss = pv > 0 ? 0.19 : 0.05;
+      if (!t.isGridConnected) {
+        t.gridKw = 0.00;
+        t.gridV = 0.0;
+        t.gridHz = 0.0;
+        t.ctW = 0;
+        // Net battery power: negative = charging, positive = discharging
+        const netToBatt = pv - load - loss;
+        t.battKw = +(-netToBatt).toFixed(2);
+      } else {
+        t.gridV = 231.4;
+        t.gridHz = 50.02;
+        if (pv >= load + loss) {
+          // Excess solar charges battery; ifSelling First, exports rest
+          const excess = pv - load - loss;
+          const maxBattChargeKw = (STATE.settings.maxChargeA * t.battV) / 1000;
+          const actualBattCharge = Math.min(excess, maxBattChargeKw, 3.20);
+          t.battKw = +(-actualBattCharge).toFixed(2);
+          if (STATE.settings.workMode === 'selling_first' || STATE.settings.solarSell) {
+            const exported = Math.max(0, excess - actualBattCharge);
+            t.gridKw = +(-exported).toFixed(2);
+            t.ctW = Math.round(-exported * 1000);
+          } else {
+            // Zero Export trickle (e.g., 20W = 0.02 kW)
+            t.gridKw = +(STATE.settings.zeroExportPowerW / 1000).toFixed(2);
+            t.ctW = STATE.settings.zeroExportPowerW;
+          }
+        } else {
+          // Solar < Load while On-Grid
+          const deficit = load + loss - pv;
+          if (STATE.settings.gridCharge && t.battSoc < 90) {
+            const gridChargeKw = +((STATE.settings.gridChargeA * t.battV) / 1000).toFixed(2);
+            t.battKw = +(-Math.min(gridChargeKw, 2.20)).toFixed(2);
+            t.gridKw = +(deficit + Math.abs(t.battKw)).toFixed(2);
+            t.ctW = Math.round(t.gridKw * 1000);
+          } else {
+            // Battery helps cover deficit up to threshold
+            const battDis = Math.min(deficit, 2.50);
+            t.battKw = +(battDis).toFixed(2);
+            t.gridKw = +(deficit - battDis).toFixed(2);
+            t.ctW = Math.round(t.gridKw * 1000);
+          }
+        }
+      }
+      t.battCurrentA = +( (t.battKw * 1000) / t.battV ).toFixed(1);
+      t.battV = t.battKw < 0 ? 55.4 : (t.battKw > 0 ? 52.1 : 53.6);
+      updateHardwareLeds();
+    }
+    function updateHardwareLeds() {
+      const t = STATE.telemetry;
+      const dcLed = document.getElementById('ledDcBulb');
+      const acLed = document.getElementById('ledAcBulb');
+      const normalLed = document.getElementById('ledNormalBulb');
+      const alarmLed = document.getElementById('ledAlarmBulb');
+      // DC LED: Green when PV or Battery active
+      const hasDc = t.pvKw > 0 || STATE.settings.battControlMode !== 'no_batt';
+      dcLed.className = 'led-bulb' + (hasDc ? ' on-green' : '');
+      // AC LED: Green when On-Grid, OFF when Off-Grid (matching photo!)
+      acLed.className = 'led-bulb' + (t.isGridConnected ? ' on-green' : '');
+      // Normal & Alarm LEDs
+      if (t.faultActive) {
+        normalLed.className = 'led-bulb';
+        alarmLed.className = 'led-bulb on-red';
+      } else {
+        normalLed.className = 'led-bulb on-green';
+        alarmLed.className = 'led-bulb';
+      }
+      // LCD Auto-dim simulation
+      const lcd = document.getElementById('lcdScreen');
+      if (lcd) {
+        lcd.classList.toggle('dimmed', !!STATE.settings.autoDim && STATE.currentScreen === 'basic');
+      }
+    }
+    /* ==========================================================================
+       5. SVG ARC HELPER FOR THE 4 CIRCULAR GAUGES ON HOME SCREEN
+       ========================================================================== */
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+    // Standard Deye gauge spans 260 degrees: from -130 deg (bottom-left) to +130 deg (bottom-right)
+    function describeGaugeArc(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+      return ['M', start.x.toFixed(2), start.y.toFixed(2), 'A', r, r, 0, largeArcFlag, 0, end.x.toFixed(2), end.y.toFixed(2)].join(' ');
+    }
+    /* ==========================================================================
+       6. RENDER HOME SCREEN (100% REPLICA OF ATTACHED DEYE PHOTO)
+       ========================================================================== */
+    function formatDeyeClockString() {
+      // Matches photo format: "05/18/2024 12:36:05 PM Sat" with live ticking seconds
+      const now = new Date();
+      const s = STATE.settings;
+      const pad = (n) => String(n).padStart(2, '0');
+      const sec = pad(now.getSeconds());
+      const mm = pad(s.month);
+      const dd = pad(s.day);
+      const yyyy = s.year;
+      let hr24 = s.hour;
+      const ampm = hr24 >= 12 ? 'PM' : 'AM';
+      let hr12 = hr24 % 12;
+      if (hr12 === 0) hr12 = 12;
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const dObj = new Date(yyyy, s.month - 1, s.day);
+      const dayName = days[dObj.getDay()] || 'Sat';
+      return `${mm}/${dd}/${yyyy} ${pad(hr12)}:${pad(s.minute)}:${sec} ${ampm}  ${dayName}`;
+    }
+    function renderHomeScreen() {
+      const t = STATE.telemetry;
+      const maxKw = STATE.inverterModelKw;
+      const maxLabel = maxKw.toFixed(1);
+      const fullTrackPath = describeGaugeArc(75, 72, 54, -130, 130);
+      // Calculate active arc end angle (-130 to +130)
+      const calcEndAngle = (val) => {
+        const ratio = Math.min(1, Math.max(0, Math.abs(val) / maxKw));
+        return -130 + ratio * 260;
+      };
+      const pvEnd = calcEndAngle(t.pvKw);
+      const battEnd = calcEndAngle(Math.abs(t.battKw) > 0.05 ? Math.abs(t.battKw) : (t.battSoc / 100) * maxKw * 0.6);
+      const gridEnd = calcEndAngle(t.gridKw);
+      const loadEnd = calcEndAngle(t.loadKw);
+      const pvActivePath = pvEnd > -128 ? describeGaugeArc(75, 72, 54, -130, pvEnd) : '';
+      const battActivePath = battEnd > -128 ? describeGaugeArc(75, 72, 54, -130, battEnd) : '';
+      const gridActivePath = gridEnd > -128 ? describeGaugeArc(75, 72, 54, -130, gridEnd) : '';
+      const loadActivePath = loadEnd > -128 ? describeGaugeArc(75, 72, 54, -130, loadEnd) : '';
+      const pvFlowActive = t.pvKw > 0.02;
+      const battCharging = t.battKw < -0.02;
+      const battDischarging = t.battKw > 0.02;
+      const gridActive = t.isGridConnected && Math.abs(t.gridKw) > 0.01;
+      const loadActive = t.loadKw > 0.02;
+      return `
+        <div class="home-screen-view">
+          <!-- Top Date/Time Bar + Fault Indicator + Settings Gear Icon -->
+          <div class="home-top-bar">
+            ${t.faultActive ? `
+              <div class="home-fault-indicator" onclick="openMenuScreen('device_info', 1)" title="کلیک بکە بۆ بینینی هۆکاری هەڵەی ${t.faultCode}">
+                <span>⚠️ ${t.faultCode} FAULT</span>
+              </div>
+            ` : ''}
+            <div id="homeClockText" class="home-datetime" onclick="openMenuScreen('basic', 0)" title="کلیک بکە بۆ ڕێکخستنی کات و بەروار (Basic Setting)">
+              ${formatDeyeClockString()}
+            </div>
+            <button class="home-gear-btn" onclick="openSetupMenu()" title="چوونە ناو ڕێکخستنەکانی ئینڤێرتەر (System Setup)">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M15.4 3.5H20.6L21.4 7.1C22.4 7.5 23.3 8 24.1 8.7L27.6 7.5L30.2 12L27.4 14.5C27.6 15.6 27.6 16.6 27.4 17.6L30.2 20.1L27.6 24.6L24.1 23.4C23.3 24.1 22.4 24.6 21.4 25L20.6 28.6H15.4L14.6 25C13.6 24.6 12.7 24.1 11.9 23.4L8.4 24.6L5.8 20.1L8.6 17.6C8.4 16.6 8.4 15.6 8.6 14.5L5.8 12L8.4 7.5L11.9 8.7C12.7 8 13.6 7.5 14.6 7.1L15.4 3.5Z" fill="#3b434c" stroke="#232930" stroke-width="1.2"/>
+                <circle cx="18" cy="16.1" r="6.3" fill="#e9f5fe" stroke="#2c343c" stroke-width="1.5"/>
+                <circle cx="18" cy="16.1" r="2.6" fill="#3b434c"/>
+              </svg>
+            </button>
+          </div>
+          <!-- 4 Circular Gauges + Center ON Node + Animated Dotted Energy Flow Lines -->
+          <div class="home-flow-stage">
+            <!-- SVG Dotted Connector Lines & Animated Flow Dots (Matches Photo Layout 1:1) -->
+            <svg class="flow-lines-svg" viewBox="0 0 600 310" preserveAspectRatio="none">
+              <!-- 1. Top-Left PV -> Center ON -->
+              <path id="pathPvToOn" d="M 195 72 L 240 72 L 240 136 L 262 136" stroke="#2d3748" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+              <!-- Arrowhead into ON -->
+              <polygon points="265,136 257,131 257,141" fill="#2d3748"/>
+              ${pvFlowActive ? `
+                <circle r="4.5" fill="#22c55e">
+                  <animateMotion dur="1.7s" repeatCount="indefinite" path="M 195 72 L 240 72 L 240 136 L 262 136"/>
+                </circle>
+              ` : ''}
+              <!-- 2. Bottom-Left Battery <-> Center ON -->
+              <path id="pathOnToBatt" d="M 262 172 L 240 172 L 240 236 L 195 236" stroke="#2d3748" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+              ${battCharging ? `
+                <!-- Arrowhead pointing LEFT into Battery (matches photo!) -->
+                <polygon points="191,236 199,231 199,241" fill="#2d3748"/>
+                <circle r="4.5" fill="#22c55e">
+                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M 262 172 L 240 172 L 240 236 L 195 236"/>
+                </circle>
+              ` : ''}
+              ${battDischarging ? `
+                <!-- Arrowhead pointing RIGHT into ON when discharging -->
+                <polygon points="265,172 257,167 257,177" fill="#2d3748"/>
+                <circle r="4.5" fill="#f59e0b">
+                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M 195 236 L 240 236 L 240 172 L 262 172"/>
+                </circle>
+              ` : ''}
+              <!-- 3. Top-Right Grid <-> Center ON -->
+              <path id="pathGridToOn" d="M 405 72 L 360 72 L 360 136 L 338 136" stroke="#2d3748" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+              ${!t.isGridConnected ? `
+                <!-- Red X on the Grid line when Off-grid (100% identical to user's photo!) -->
+                <g transform="translate(360, 106)">
+                  <line x1="-6" y1="-7" x2="6" y2="7" stroke="#d92b2b" stroke-width="2.6" stroke-linecap="round"/>
+                  <line x1="6" y1="-7" x2="-6" y2="7" stroke="#d92b2b" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+              ` : `
+                <polygon points="335,136 343,131 343,141" fill="#2d3748"/>
+                ${gridActive ? `
+                  <circle r="4.5" fill="#22c55e">
+                    <animateMotion dur="1.7s" repeatCount="indefinite" path="${t.gridKw >= 0 ? 'M 405 72 L 360 72 L 360 136 L 338 136' : 'M 338 136 L 360 136 L 360 72 L 405 72'}"/>
+                  </circle>
+                ` : ''}
+              `}
+              <!-- 4. Bottom-Right Center ON -> Home Load -->
+              <path id="pathOnToLoad" d="M 338 172 L 360 172 L 360 236 L 405 236" stroke="#2d3748" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+              <!-- Arrowhead into Home Load -->
+              <polygon points="409,236 401,231 401,241" fill="#2d3748"/>
+              ${loadActive ? `
+                <circle r="4.5" fill="#22c55e">
+                  <animateMotion dur="1.6s" repeatCount="indefinite" path="M 338 172 L 360 172 L 360 236 L 405 236"/>
+                </circle>
+              ` : ''}
+            </svg>
+            <!-- 1. TOP-LEFT GAUGE: SOLAR PV -->
+            <div class="gauge-card gauge-pos-pv ${STATE.selectedParamKey === 'telemetry_pv' ? 'selected-focus' : ''}" onclick="openTelemetryDetail('telemetry_pv')" title="کلیک بکە بۆ کردنەوەی وردەکاری پانێڵی خۆر (PV1 & PV2)">
+              <svg width="150" height="142" viewBox="0 0 150 142">
+                <defs>
+                  <linearGradient id="pvArcGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stop-color="#22b55b"/>
+                    <stop offset="52%" stop-color="#a3cb38"/>
+                    <stop offset="78%" stop-color="#f39c12"/>
+                    <stop offset="100%" stop-color="#e74c3c"/>
+                  </linearGradient>
+                </defs>
+                <!-- Dark Background Track -->
+                <path d="${fullTrackPath}" stroke="#1c242b" stroke-width="11" fill="none"/>
+                <!-- Active PV Arc -->
+                ${pvActivePath ? `<path d="${pvActivePath}" stroke="url(#pvArcGrad)" stroke-width="11" fill="none"/>` : ''}
+                <!-- Sun + Solar Panel Vector Icon (Matches Photo) -->
+                <g transform="translate(46, 36)">
+                  <!-- Sun & Rays -->
+                  <circle cx="14" cy="14" r="6" fill="none" stroke="#1e272e" stroke-width="2"/>
+                  <line x1="14" y1="3" x2="14" y2="6" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="14" y1="22" x2="14" y2="25" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="3" y1="14" x2="6" y2="14" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="6" y1="6" x2="8.5" y2="8.5" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="22" y1="6" x2="19.5" y2="8.5" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="6" y1="22" x2="8.5" y2="19.5" stroke="#1e272e" stroke-width="1.8"/>
+                  <!-- Solar Panel Grid -->
+                  <polygon points="18,16 54,16 60,36 12,36" fill="#ffffff" stroke="#1e272e" stroke-width="2" stroke-linejoin="round"/>
+                  <line x1="16" y1="22.5" x2="56" y2="22.5" stroke="#1e272e" stroke-width="1.5"/>
+                  <line x1="14" y1="29.5" x2="58" y2="29.5" stroke="#1e272e" stroke-width="1.5"/>
+                  <line x1="27" y1="16" x2="24" y2="36" stroke="#1e272e" stroke-width="1.5"/>
+                  <line x1="36" y1="16" x2="36" y2="36" stroke="#1e272e" stroke-width="1.5"/>
+                  <line x1="45" y1="16" x2="48" y2="36" stroke="#1e272e" stroke-width="1.5"/>
+                  <!-- Stand -->
+                  <line x1="36" y1="36" x2="36" y2="43" stroke="#1e272e" stroke-width="2.5"/>
+                  <line x1="27" y1="43" x2="45" y2="43" stroke="#1e272e" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <!-- Scale 0 and 6.0 + Digital Value -->
+                <text x="19" y="116" font-size="13.5" font-weight="700" fill="#486581">0</text>
+                <text x="115" y="116" font-size="13.5" font-weight="700" fill="#486581">${maxLabel}</text>
+                <text x="75" y="116" text-anchor="middle" font-size="18.5" font-weight="800" fill="${t.pvKw >= maxKw * 0.85 ? '#d63031' : '#22b55b'}">${t.pvKw.toFixed(2)}</text>
+                <text x="75" y="131" text-anchor="middle" font-size="12.5" font-weight="800" fill="${t.pvKw >= maxKw * 0.85 ? '#d63031' : '#22b55b'}">KW</text>
+              </svg>
+            </div>
+            <!-- 2. BOTTOM-LEFT GAUGE: BATTERY -->
+            <div class="gauge-card gauge-pos-batt ${STATE.selectedParamKey === 'telemetry_batt' ? 'selected-focus' : ''}" onclick="openTelemetryDetail('telemetry_batt')" title="کلیک بکە بۆ کردنەوەی وردەکاری پاتری و Li-BMS">
+              <svg width="150" height="142" viewBox="0 0 150 142">
+                <!-- Dark Background Track -->
+                <path d="${fullTrackPath}" stroke="#1c242b" stroke-width="11" fill="none"/>
+                <!-- Active Green Arc -->
+                ${battActivePath ? `<path d="${battActivePath}" stroke="#22b55b" stroke-width="11" fill="none"/>` : ''}
+                <!-- Battery Voltage above Icon (55.4V in photo) -->
+                <text x="75" y="54" text-anchor="middle" font-size="16" font-weight="800" fill="#22b55b">${t.battV.toFixed(1)}V</text>
+                <!-- Battery Icon with Lightning Bolt (Matches Photo) -->
+                <g transform="translate(45, 62)">
+                  <rect x="2" y="2" width="52" height="23" rx="2.5" fill="none" stroke="#1e272e" stroke-width="2.2"/>
+                  <rect x="54" y="8" width="4.5" height="11" rx="1" fill="#1e272e"/>
+                  <polygon points="18,14 31,7 28,13 39,13 25,20 28,14" fill="#1e272e"/>
+                </g>
+                <!-- Scale 0 and 6.0 + Digital Value (-2.80 KW in photo) -->
+                <text x="19" y="116" font-size="13.5" font-weight="700" fill="#486581">0</text>
+                <text x="115" y="116" font-size="13.5" font-weight="700" fill="#486581">${maxLabel}</text>
+                <text x="75" y="116" text-anchor="middle" font-size="18.5" font-weight="800" fill="#22b55b">${t.battKw.toFixed(2)}</text>
+                <text x="75" y="131" text-anchor="middle" font-size="12.5" font-weight="800" fill="#22b55b">KW</text>
+              </svg>
+            </div>
+            <!-- CENTER ON NODE -->
+            <div class="center-on-node ${t.faultActive ? 'fault-state' : ''}" onclick="selectExplanation('home_overview')" title="دۆخی ئینڤێرتەر: ${t.faultActive ? t.faultCode : 'ON (ئاسایی)'}">
+              ${t.faultActive ? t.faultCode : 'ON'}
+            </div>
+            <!-- 3. TOP-RIGHT GAUGE: UTILITY GRID -->
+            <div class="gauge-card gauge-pos-grid ${STATE.selectedParamKey === 'telemetry_grid' ? 'selected-focus' : ''}" onclick="openTelemetryDetail('telemetry_grid')" title="کلیک بکە بۆ کردنەوەی وردەکاری کارەبای گشتی و سێنسەری CT">
+              <span class="off-grid-tag ${t.isGridConnected ? 'on-grid' : ''}">
+                ${t.isGridConnected ? 'On grid' : 'Off grid'}
+              </span>
+              <svg width="150" height="142" viewBox="0 0 150 142">
+                <!-- Dark Background Track -->
+                <path d="${fullTrackPath}" stroke="#1c242b" stroke-width="11" fill="none"/>
+                <!-- Active Grid Arc -->
+                ${gridActivePath ? `<path d="${gridActivePath}" stroke="#22b55b" stroke-width="11" fill="none"/>` : ''}
+                <!-- Utility Transmission Tower Icon (Matches Photo) -->
+                <g transform="translate(52, 34)">
+                  <!-- Center Lattice Pylon -->
+                  <path d="M23 6 L12 48 M23 6 L34 48" stroke="#1e272e" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="7" y1="48" x2="39" y2="48" stroke="#1e272e" stroke-width="2.4" stroke-linecap="round"/>
+                  <!-- Cross Arms -->
+                  <path d="M9 17 L23 12 L37 17" stroke="#1e272e" stroke-width="2" fill="none"/>
+                  <line x1="9" y1="17" x2="37" y2="17" stroke="#1e272e" stroke-width="2"/>
+                  <path d="M6 28 L23 22 L40 28" stroke="#1e272e" stroke-width="2" fill="none"/>
+                  <line x1="6" y1="28" x2="40" y2="28" stroke="#1e272e" stroke-width="2"/>
+                  <!-- Hanging insulators -->
+                  <line x1="9" y1="17" x2="9" y2="21" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="37" y1="17" x2="37" y2="21" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="6" y1="28" x2="6" y2="33" stroke="#1e272e" stroke-width="1.8"/>
+                  <line x1="40" y1="28" x2="40" y2="33" stroke="#1e272e" stroke-width="1.8"/>
+                  <!-- X braces inside tower -->
+                  <line x1="17" y1="28" x2="31" y2="38" stroke="#1e272e" stroke-width="1.6"/>
+                  <line x1="29" y1="28" x2="15" y2="38" stroke="#1e272e" stroke-width="1.6"/>
+                  <line x1="15" y1="38" x2="33" y2="48" stroke="#1e272e" stroke-width="1.6"/>
+                  <line x1="31" y1="38" x2="13" y2="48" stroke="#1e272e" stroke-width="1.6"/>
+                </g>
+                <!-- Scale 0 and 6.0 + Digital Value -->
+                <text x="19" y="116" font-size="13.5" font-weight="700" fill="#486581">0</text>
+                <text x="115" y="116" font-size="13.5" font-weight="700" fill="#486581">${maxLabel}</text>
+                <text x="75" y="116" text-anchor="middle" font-size="18.5" font-weight="800" fill="#22b55b">${t.gridKw.toFixed(2)}</text>
+                <text x="75" y="131" text-anchor="middle" font-size="12.5" font-weight="800" fill="#22b55b">KW</text>
+              </svg>
+            </div>
+            <!-- 4. BOTTOM-RIGHT GAUGE: HOME LOAD -->
+            <div class="gauge-card gauge-pos-load ${STATE.selectedParamKey === 'telemetry_load' ? 'selected-focus' : ''}" onclick="openTelemetryDetail('telemetry_load')" title="کلیک بکە بۆ کردنەوەی وردەکاری باری ماڵەکە (Home Load & Smart Load)">
+              <svg width="150" height="142" viewBox="0 0 150 142">
+                <!-- Dark Background Track -->
+                <path d="${fullTrackPath}" stroke="#1c242b" stroke-width="11" fill="none"/>
+                <!-- Active Green Load Arc -->
+                ${loadActivePath ? `<path d="${loadActivePath}" stroke="#22b55b" stroke-width="11" fill="none"/>` : ''}
+                <!-- House Silhouette Vector Icon (Matches Photo) -->
+                <g transform="translate(47, 36)">
+                  <!-- Roof + Chimney -->
+                  <polygon points="28,6 4,24 10,24 28,11 46,24 52,24" fill="#1e272e"/>
+                  <rect x="38" y="10" width="6" height="9" fill="#1e272e"/>
+                  <!-- House Body -->
+                  <polygon points="28,13 11,25 11,46 45,46 45,25" fill="#1e272e"/>
+                  <!-- 2-pane Window inside house -->
+                  <rect x="22" y="27" width="5" height="11" fill="#e8f4fc"/>
+                  <rect x="29" y="27" width="5" height="11" fill="#e8f4fc"/>
+                </g>
+                <!-- Scale 0 and 6.0 + Digital Value (3.05 KW in photo) -->
+                <text x="19" y="116" font-size="13.5" font-weight="700" fill="#486581">0</text>
+                <text x="115" y="116" font-size="13.5" font-weight="700" fill="#486581">${maxLabel}</text>
+                <text x="75" y="116" text-anchor="middle" font-size="18.5" font-weight="800" fill="#22b55b">${t.loadKw.toFixed(2)}</text>
+                <text x="75" y="131" text-anchor="middle" font-size="12.5" font-weight="800" fill="#22b55b">KW</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    /* ==========================================================================
+       7. RENDER CLICKABLE TELEMETRY SUB-SCREENS (SOLAR, BATTERY/BMS, GRID, LOAD)
+       ========================================================================== */
+    function renderTelemetrySubScreen(type) {
+      const t = STATE.telemetry;
+      if (type === 'telemetry_pv') {
+        return `
+          <div class="lcd-menu-container">
+            <div class="lcd-title-bar">
+              <div class="lcd-title-left">☀️ Solar Panel (PV1 / PV2) Real-Time Data</div>
+              <button class="lcd-back-btn" onclick="goHomeScreen()">↩ Back</button>
+            </div>
+            <div class="lcd-form-body">
+              <div class="lcd-grid-2col">
+                <div class="deye-param-row active-param" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV1 Power:</span>
+                  <span class="deye-num-box">${t.pv1W} W</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV2 Power:</span>
+                  <span class="deye-num-box">${t.pv2W} W</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV1 Voltage:</span>
+                  <span class="deye-num-box">${t.pv1V.toFixed(1)} V</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV2 Voltage:</span>
+                  <span class="deye-num-box">${t.pv2V.toFixed(1)} V</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV1 Current:</span>
+                  <span class="deye-num-box">${t.pv1I.toFixed(1)} A</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">PV2 Current:</span>
+                  <span class="deye-num-box">${t.pv2I.toFixed(1)} A</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">Today Solar:</span>
+                  <span class="deye-num-box">28.4 kWh</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_pv')">
+                  <span class="param-label-wrap">Total Solar:</span>
+                  <span class="deye-num-box">4620.5 kWh</span>
+                </div>
+              </div>
+              <div class="deye-param-row" style="margin-top:4px; justify-content:space-around;">
+                <span><strong>تاقیکردنەوەی گۆڕینی تیشکی خۆر:</strong></span>
+                <button class="lcd-arrow-btn" onclick="setSolarPreset(6.04)">6.04 kW</button>
+                <button class="lcd-arrow-btn" onclick="setSolarPreset(3.20)">3.20 kW</button>
+                <button class="lcd-arrow-btn" onclick="setSolarPreset(0.00)">0.00 kW</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (type === 'telemetry_batt') {
+        const isLi = STATE.settings.battControlMode === 'lithium';
+        return `
+          <div class="lcd-menu-container">
+            <div class="lcd-title-bar">
+              <div class="lcd-title-left">🔋 Battery & Li-BMS Real-Time Telemetry</div>
+              <div style="display:flex; gap:6px;">
+                <button class="lcd-back-btn" onclick="openMenuScreen('battery', 0)">⚙️ Batt Setup</button>
+                <button class="lcd-back-btn" onclick="goHomeScreen()">↩ Back</button>
+              </div>
+            </div>
+            <div class="lcd-form-body">
+              <div class="lcd-grid-2col">
+                <div class="deye-param-row active-param" onclick="selectExplanation('telemetry_batt')">
+                  <span class="param-label-wrap">Batt Power:</span>
+                  <span class="deye-num-box">${Math.round(t.battKw * 1000)} W (${t.battKw < 0 ? 'Charging' : 'Discharging'})</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                  <span class="param-label-wrap">Batt SOC:</span>
+                  <span class="deye-num-box">${t.battSoc} %</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                  <span class="param-label-wrap">Batt Voltage:</span>
+                  <span class="deye-num-box">${t.battV.toFixed(2)} V</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                  <span class="param-label-wrap">Batt Current:</span>
+                  <span class="deye-num-box">${t.battCurrentA.toFixed(1)} A</span>
+                </div>
+              </div>
+              <!-- Li-BMS Data Table -->
+              <div style="background:#e0f2fe; border:1.5px solid #0284c7; border-radius:5px; padding:6px 8px; margin-top:2px;">
+                <div style="font-weight:800; font-size:0.8rem; color:#0369a1; margin-bottom:4px;">
+                  📡 Li-BMS Data (Mode ${STATE.settings.lithiumMode} — ${isLi ? 'BMS Connected ✅' : 'Open-Loop / V Mode'})
+                </div>
+                <div class="lcd-grid-2col">
+                  <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                    <span class="param-label-wrap">Charge Voltage:</span>
+                    <span class="deye-num-box">${isLi ? '56.0 V' : '0.0 V'}</span>
+                  </div>
+                  <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                    <span class="param-label-wrap">Discharge V:</span>
+                    <span class="deye-num-box">${isLi ? '46.0 V' : '0.0 V'}</span>
+                  </div>
+                  <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                    <span class="param-label-wrap">Charge Limit:</span>
+                    <span class="deye-num-box">${isLi ? '100.0 A' : '0.0 A'}</span>
+                  </div>
+                  <div class="deye-param-row" onclick="selectExplanation('telemetry_batt')">
+                    <span class="param-label-wrap">Discharge Limit:</span>
+                    <span class="deye-num-box">${isLi ? '100.0 A' : '0.0 A'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (type === 'telemetry_grid') {
+        return `
+          <div class="lcd-menu-container">
+            <div class="lcd-title-bar">
+              <div class="lcd-title-left">🗼 Grid / External CT / Meter Telemetry</div>
+              <button class="lcd-back-btn" onclick="goHomeScreen()">↩ Back</button>
+            </div>
+            <div class="lcd-form-body">
+              <div class="lcd-grid-2col">
+                <div class="deye-param-row active-param" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">Grid Status:</span>
+                  <span class="deye-num-box" style="color:${t.isGridConnected ? '#15803d' : '#dc2626'}">${t.isGridConnected ? 'ON-GRID' : 'OFF-GRID'}</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">Grid Voltage / Hz:</span>
+                  <span class="deye-num-box">${t.gridV.toFixed(1)}V / ${t.gridHz.toFixed(1)}Hz</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">CT Power (Ex_CT):</span>
+                  <span class="deye-num-box">${t.ctW} W</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">LD Power (Inv):</span>
+                  <span class="deye-num-box">${Math.round(t.gridKw * 1000)} W</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">Today Buy / Sell:</span>
+                  <span class="deye-num-box">2.1 / 0.0 kWh</span>
+                </div>
+                <div class="deye-param-row" onclick="selectExplanation('telemetry_grid')">
+                  <span class="param-label-wrap">Work Mode:</span>
+                  <span class="deye-num-box">${STATE.settings.workMode === 'zero_export_ct' ? 'Zero Exp CT' : (STATE.settings.workMode === 'zero_export_load' ? 'Zero Exp Load' : 'Selling First')}</span>
+                </div>
+              </div>
+              <div class="deye-param-row" style="margin-top:6px; justify-content:space-around;">
+                <span><strong>گۆڕینی دۆخی کارەبای گشتی:</strong></span>
+                <button class="lcd-arrow-btn" onclick="setGridConnection(false)">بیکە بە Off-Grid</button>
+                <button class="lcd-arrow-btn" onclick="setGridConnection(true)">بیکە بە On-Grid</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      // telemetry_load
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">🏠 Home Load (UPS) & Smart Load Status</div>
+            <button class="lcd-back-btn" onclick="goHomeScreen()">↩ Back</button>
+          </div>
+          <div class="lcd-form-body">
+            <div class="lcd-grid-2col">
+              <div class="deye-param-row active-param" onclick="selectExplanation('telemetry_load')">
+                <span class="param-label-wrap">Total Load Power:</span>
+                <span class="deye-num-box">${Math.round(t.loadKw * 1000)} W (${t.loadKw.toFixed(2)} kW)</span>
+              </div>
+              <div class="deye-param-row" onclick="selectExplanation('telemetry_load')">
+                <span class="param-label-wrap">Output Voltage:</span>
+                <span class="deye-num-box">${t.loadV.toFixed(1)} V / ${t.loadHz.toFixed(1)} Hz</span>
+              </div>
+              <div class="deye-param-row" onclick="selectExplanation('telemetry_load')">
+                <span class="param-label-wrap">Today Load:</span>
+                <span class="deye-num-box">19.8 kWh</span>
+              </div>
+              <div class="deye-param-row" onclick="selectExplanation('telemetry_load')">
+                <span class="param-label-wrap">Gen Port Mode:</span>
+                <span class="deye-num-box">${STATE.settings.genPortMode === 'smart_load' ? 'Smart Load ON' : STATE.settings.genPortMode}</span>
+              </div>
+            </div>
+            <div class="deye-param-row" style="margin-top:6px; justify-content:space-around;">
+              <span><strong>تاقیکردنەوەی گۆڕینی باری ماڵەکە (Load):</strong></span>
+              <button class="lcd-arrow-btn" onclick="setLoadPreset(1.20)">1.20 kW</button>
+              <button class="lcd-arrow-btn" onclick="setLoadPreset(3.05)">3.05 kW (وێنەکە)</button>
+              <button class="lcd-arrow-btn" onclick="setLoadPreset(5.20)">5.20 kW</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    /* ==========================================================================
+       8. RENDER SYSTEM SETUP 8-ICON GRID MENU
+       ========================================================================== */
+    function renderSetupGridMenu() {
+      const tiles = [
+        { id: 'basic',       page: 0, title: 'Basic Setting',     ku: '١. ڕێکخستنی سەرەکی',     icon: '⚙️', exp: 'basic_time_sync' },
+        { id: 'battery',     page: 0, title: 'Battery Setting',   ku: '٢. ڕێکخستنی پاتری (3P)',  icon: '🔋', exp: 'batt_control_mode' },
+        { id: 'workmode',    page: 0, title: 'System Work Mode',  ku: '٣. مۆدی کاری سیستەم',    icon: '🔄', exp: 'work_mode_select' },
+        { id: 'grid',        page: 0, title: 'Grid Setting',      ku: '٤. کارەبای گشتی (3P)',    icon: '🗼', exp: 'grid_standard_type' },
+        { id: 'genport',     page: 0, title: 'Gen Port Use',      ku: '٥. مۆلیدە / Smart Load', icon: '⚡', exp: 'gen_port_mode' },
+        { id: 'advanced',    page: 0, title: 'Advanced Function', ku: '٦. تایبەتمەندی پێشکەوتوو', icon: '🛡️', exp: 'adv_safety_bms_island' },
+        { id: 'device_info', page: 0, title: 'Device Info',       ku: '٧. زانیاری ئامێر',        icon: '📟', exp: 'device_info_overview' },
+        { id: 'device_info', page: 1, title: 'Fault Codes',       ku: '٨. کۆدەکانی هەڵە (F/W)', icon: '⚠️', exp: 'fault_codes_guide' }
+      ];
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">⚙️ System Setup Menu (کلیک لە هەر بەشێک بکە)</div>
+            <button class="lcd-back-btn" onclick="goHomeScreen()">↩ Home</button>
+          </div>
+          <div class="setup-icons-grid">
+            ${tiles.map(tile => `
+              <div class="setup-icon-tile" onclick="openMenuScreen('${tile.id}', ${tile.page}, '${tile.exp}')">
+                <div class="setup-tile-graphic" style="font-size:1.45rem;">${tile.icon}</div>
+                <div class="setup-tile-title">${tile.title}</div>
+                <div class="setup-tile-kurdish">${tile.ku}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    /* ==========================================================================
+       9. RENDER ALL OFFICIAL DEYE SETTINGS SUB-MENUS & MULTI-PAGE FORMS
+       ========================================================================== */
+    function renderCheckRow(expKey, label, isChecked, toggleExpr) {
+      const isSelected = STATE.selectedParamKey === expKey;
+      return `
+        <div class="deye-param-row ${isSelected ? 'active-param' : ''}" onclick="selectExplanation('${expKey}'); ${toggleExpr}">
+          <span class="param-label-wrap">
+            <span class="deye-checkbox ${isChecked ? 'checked' : ''}">${isChecked ? '✓' : ''}</span>
+            <span>${label}</span>
+          </span>
+        </div>
+      `;
+    }
+    function renderNumberRow(expKey, label, val, unit, propName, step, min, max) {
+      const isSelected = STATE.selectedParamKey === expKey;
+      return `
+        <div class="deye-param-row ${isSelected ? 'active-param' : ''}" onclick="selectExplanation('${expKey}')">
+          <span class="param-label-wrap">${label}</span>
+          <span class="deye-value-ctrl">
+            <button class="deye-step-btn" onclick="event.stopPropagation(); adjustSettingValue('${propName}', -${step}, ${min}, ${max}, '${expKey}')">−</button>
+            <span class="deye-num-box">${typeof val === 'number' && !Number.isInteger(step) ? val.toFixed(1) : val}</span>
+            <button class="deye-step-btn" onclick="event.stopPropagation(); adjustSettingValue('${propName}', ${step}, ${min}, ${max}, '${expKey}')">+</button>
+            <span class="deye-unit">${unit}</span>
+          </span>
+        </div>
+      `;
+    }
+    function renderMenuFooter(screenName, pageIdx, totalPages) {
+      return `
+        <div class="lcd-footer-bar">
+          <div class="lcd-nav-arrows">
+            <button class="lcd-arrow-btn" ${pageIdx <= 0 ? 'disabled' : ''} onclick="changeSubPage(-1)">▲ Prev Page</button>
+            <button class="lcd-arrow-btn" ${pageIdx >= totalPages - 1 ? 'disabled' : ''} onclick="changeSubPage(1)">▼ Next Page</button>
+            <span style="font-size:0.78rem; font-weight:800; color:#0d4470; margin-left:4px;">Page ${pageIdx + 1} / ${totalPages}</span>
+          </div>
+          <div class="lcd-ok-cancel">
+            <button class="lcd-back-btn" onclick="openSetupMenu()">Esc / Menu</button>
+            <button class="lcd-ok-btn" onclick="playDeyeBeep(2800, 60); openSetupMenu()">☑ OK</button>
+          </div>
+        </div>
+      `;
+    }
+    // 1. BASIC SETTING SCREEN
+    function renderBasicSettingScreen() {
+      const s = STATE.settings;
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">⚙️ Basic Setting <span class="lcd-page-badge">Page 1/1</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">
+            <div class="lcd-grid-2col">
+              ${renderCheckRow('basic_time_sync', 'Time Sync', s.timeSync, "toggleBoolSetting('timeSync')")}
+              ${renderCheckRow('basic_beep', 'Beep (Buzzer Sound)', s.beep, "toggleBoolSetting('beep')")}
+              ${renderCheckRow('basic_auto_dim', 'Auto dim (Screen)', s.autoDim, "toggleBoolSetting('autoDim')")}
+              ${renderCheckRow('basic_lock_changes', 'Lock Out All Changes (7777)', s.lockOutChanges, "toggleBoolSetting('lockOutChanges')")}
+              ${renderNumberRow('basic_time_sync', 'Year', s.year, 'Y', 'year', 1, 2020, 2035)}
+              ${renderNumberRow('basic_time_sync', 'Month', s.month, 'M', 'month', 1, 1, 12)}
+              ${renderNumberRow('basic_time_sync', 'Day', s.day, 'D', 'day', 1, 1, 31)}
+              ${renderNumberRow('basic_time_sync', 'Hour', s.hour, 'H', 'hour', 1, 0, 23)}
+              ${renderNumberRow('basic_time_sync', 'Minute', s.minute, 'Min', 'minute', 1, 0, 59)}
+              ${renderCheckRow('basic_factory_reset', 'Factory Reset (Pass: 9999)', s.factoryReset, "triggerFactoryResetDemo()")}
+            </div>
+          </div>
+          ${renderMenuFooter('basic', 0, 1)}
+        </div>
+      `;
+    }
+    // 2. BATTERY SETTING SCREEN (3 PAGES)
+    function renderBatterySettingScreen(page) {
+      const s = STATE.settings;
+      const usePct = s.battControlMode === 'lithium' || s.battControlMode === 'use_pct';
+      const unitStr = usePct ? '%' : 'V';
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderNumberRow('batt_capacity', 'Batt Capacity', s.battCapacityAh, 'Ah', 'battCapacityAh', 10, 50, 2000)}
+            ${renderNumberRow('batt_max_charge_a', 'Max A Charge', s.maxChargeA, 'A', 'maxChargeA', 5, 5, 185)}
+            ${renderNumberRow('batt_max_discharge_a', 'Max A Discharge', s.maxDischargeA, 'A', 'maxDischargeA', 5, 5, 185)}
+            ${renderCheckRow('batt_activate', 'Activate Battery', s.activateBattery, "toggleBoolSetting('activateBattery')")}
+          </div>
+          <div class="lcd-grid-2col" style="margin-top:2px;">
+            ${renderCheckRow('batt_control_mode', 'Use Batt V (Voltage)', s.battControlMode === 'use_v', "setBattMode('use_v')")}
+            ${renderCheckRow('batt_control_mode', 'Use Batt % (SOC)', s.battControlMode === 'use_pct', "setBattMode('use_pct')")}
+            ${renderCheckRow('batt_control_mode', 'Lithium (BMS Comms)', s.battControlMode === 'lithium', "setBattMode('lithium')")}
+            ${renderCheckRow('batt_control_mode', 'No Batt (Solar Only)', s.battControlMode === 'no_batt', "setBattMode('no_batt')")}
+          </div>
+          <div class="deye-param-row ${STATE.selectedParamKey === 'batt_lithium_mode' ? 'active-param' : ''}" onclick="selectExplanation('batt_lithium_mode')">
+            <span class="param-label-wrap">Lithium Mode (BMS Protocol Code):</span>
+            <span class="deye-value-ctrl">
+              <button class="deye-step-btn" onclick="event.stopPropagation(); cycleLithiumProtocol(-1)">−</button>
+              <span class="deye-num-box">${s.lithiumMode} (${s.lithiumMode === '00' ? 'CAN-Pylon/Deye' : (s.lithiumMode === '12' ? 'RS485-Mode12' : 'Mode-' + s.lithiumMode)})</span>
+              <button class="deye-step-btn" onclick="event.stopPropagation(); cycleLithiumProtocol(1)">+</button>
+            </span>
+          </div>
+        `;
+      } else if (page === 1) {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('batt_grid_charge', 'Grid Charge', s.gridCharge, "toggleBoolSetting('gridCharge')")}
+            ${usePct
+              ? renderNumberRow('batt_grid_charge', 'Grid Start', s.gridChargeStartSoc, '%', 'gridChargeStartSoc', 5, 5, 95)
+              : renderNumberRow('batt_grid_charge', 'Grid Start', s.gridChargeStartV, 'V', 'gridChargeStartV', 0.2, 42.0, 56.0)}
+            ${renderNumberRow('batt_grid_charge', 'Grid Charge A', s.gridChargeA, 'A', 'gridChargeA', 5, 0, 185)}
+            ${renderCheckRow('batt_signals_tempco', 'Grid Signal', s.gridSignal, "toggleBoolSetting('gridSignal')")}
+            ${renderCheckRow('batt_gen_charge', 'Gen Charge', s.genCharge, "toggleBoolSetting('genCharge')")}
+            ${usePct
+              ? renderNumberRow('batt_gen_charge', 'Gen Start', s.genChargeStartSoc, '%', 'genChargeStartSoc', 5, 5, 95)
+              : renderNumberRow('batt_gen_charge', 'Gen Start', s.genChargeStartV, 'V', 'genChargeStartV', 0.2, 42.0, 56.0)}
+            ${renderNumberRow('batt_gen_charge', 'Gen Charge A', s.genChargeA, 'A', 'genChargeA', 5, 0, 185)}
+            ${renderCheckRow('batt_signals_tempco', 'Gen Signal / Force', s.genSignal, "toggleBoolSetting('genSignal')")}
+          </div>
+          ${renderNumberRow('batt_signals_tempco', 'TEMPCO (Temp Compensation)', s.tempco, 'mV/°C', 'tempco', 1, -30, 0)}
+        `;
+      } else {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderNumberRow('batt_voltages', 'Float V', s.floatV, 'V', 'floatV', 0.2, 44.0, 59.0)}
+            ${renderNumberRow('batt_voltages', 'Absorption V', s.absorptionV, 'V', 'absorptionV', 0.2, 44.0, 59.5)}
+            ${renderNumberRow('batt_voltages', 'Equalization V', s.equalizationV, 'V', 'equalizationV', 0.2, 44.0, 60.0)}
+            ${renderNumberRow('batt_voltages', 'Equalization Days', s.equalizationDays, 'Days', 'equalizationDays', 5, 0, 90)}
+            ${renderNumberRow('batt_voltages', 'Equalization Hours', s.equalizationHours, 'Hours', 'equalizationHours', 0.5, 0.0, 10.0)}
+            ${usePct
+              ? renderNumberRow('batt_thresholds', 'Shutdown (Cut-off)', s.shutdownSoc, unitStr, 'shutdownSoc', 1, 5, 40)
+              : renderNumberRow('batt_thresholds', 'Shutdown (Cut-off)', s.shutdownV, unitStr, 'shutdownV', 0.5, 41.0, 50.0)}
+            ${usePct
+              ? renderNumberRow('batt_thresholds', 'Low Batt (Alarm)', s.lowBattSoc, unitStr, 'lowBattSoc', 1, 10, 60)
+              : renderNumberRow('batt_thresholds', 'Low Batt (Alarm)', s.lowBattV, unitStr, 'lowBattV', 0.5, 43.0, 52.0)}
+            ${usePct
+              ? renderNumberRow('batt_thresholds', 'Restart (Recovery)', s.restartSoc, unitStr, 'restartSoc', 1, 15, 85)
+              : renderNumberRow('batt_thresholds', 'Restart (Recovery)', s.restartV, unitStr, 'restartV', 0.5, 46.0, 55.0)}
+          </div>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">🔋 Battery Setting <span class="lcd-page-badge">Page ${page + 1}/3</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('battery', page, 3)}
+        </div>
+      `;
+    }
+    // 3. SYSTEM WORK MODE SCREEN (2 PAGES: Page 1 Work Modes, Page 2 Time of Use Table)
+    function renderWorkModeScreen(page) {
+      const s = STATE.settings;
+      const usePct = s.battControlMode === 'lithium' || s.battControlMode === 'use_pct';
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('work_mode_select', 'Selling First', s.workMode === 'selling_first', "setWorkMode('selling_first')")}
+            ${renderCheckRow('work_zero_export_power', 'Solar Sell (Export Excess)', s.solarSell, "toggleBoolSetting('solarSell')")}
+            ${renderCheckRow('work_mode_select', 'Zero Export To Load', s.workMode === 'zero_export_load', "setWorkMode('zero_export_load')")}
+            ${renderNumberRow('work_zero_export_power', 'Max Sell Power', s.maxSellPowerW, 'W', 'maxSellPowerW', 500, 0, 12000)}
+            ${renderCheckRow('work_mode_select', 'Zero Export To CT', s.workMode === 'zero_export_ct', "setWorkMode('zero_export_ct')")}
+            ${renderNumberRow('work_zero_export_power', 'Zero Export Power', s.zeroExportPowerW, 'W', 'zeroExportPowerW', 5, 0, 200)}
+          </div>
+          <div class="lcd-grid-2col" style="margin-top:2px;">
+            ${renderCheckRow('work_energy_pattern', 'Energy Pattern: Batt First', s.energyPattern === 'batt_first', "setEnergyPattern('batt_first')")}
+            ${renderCheckRow('work_energy_pattern', 'Energy Pattern: Load First', s.energyPattern === 'load_first', "setEnergyPattern('load_first')")}
+            ${renderCheckRow('work_peak_shaving', 'Grid Peak Shaving', s.gridPeakShaving, "toggleBoolSetting('gridPeakShaving')")}
+            ${renderNumberRow('work_peak_shaving', 'Peak Shaving Power', s.gridPeakShavingW, 'W', 'gridPeakShavingW', 200, 1000, 12000)}
+          </div>
+        `;
+      } else {
+        // Page 2: Famous Deye 6-Row Time of Use Schedule Table
+        bodyHtml = `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <div class="deye-param-row" style="padding:3px 8px;" onclick="selectExplanation('work_tou_table'); toggleBoolSetting('timeOfUseEnabled')">
+              <span class="param-label-wrap">
+                <span class="deye-checkbox ${s.timeOfUseEnabled ? 'checked' : ''}">${s.timeOfUseEnabled ? '✓' : ''}</span>
+                <span>Time of Use</span>
+              </span>
+            </div>
+            <div style="display:flex; gap:4px; font-size:0.74rem; font-weight:800;">
+              ${Object.keys(s.touDays).map(d => `
+                <span onclick="toggleTouDay('${d}')" style="cursor:pointer; padding:2px 5px; border-radius:3px; border:1px solid #165b8c; background:${s.touDays[d] ? '#1b75b3' : '#fff'}; color:${s.touDays[d] ? '#fff' : '#0f2942'};">${d}</span>
+              `).join('')}
+            </div>
+          </div>
+          <table class="tou-table" onclick="selectExplanation('work_tou_table')">
+            <thead>
+              <tr>
+                <th>Slot</th>
+                <th>Grid Charge</th>
+                <th>Gen</th>
+                <th>Time (Start - End)</th>
+                <th>Power (W)</th>
+                <th>Batt (${usePct ? '%' : 'V'})</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${s.touSlots.map((slot, idx) => `
+                <tr class="active-tou-row">
+                  <td>#${slot.id}</td>
+                  <td onclick="toggleTouSlotCheck(${idx}, 'gridCharge')" style="cursor:pointer;">
+                    <span class="deye-checkbox ${slot.gridCharge ? 'checked' : ''}" style="width:17px;height:17px;">${slot.gridCharge ? '✓' : ''}</span>
+                  </td>
+                  <td onclick="toggleTouSlotCheck(${idx}, 'genCharge')" style="cursor:pointer;">
+                    <span class="deye-checkbox ${slot.genCharge ? 'checked' : ''}" style="width:17px;height:17px;">${slot.genCharge ? '✓' : ''}</span>
+                  </td>
+                  <td style="font-family:'JetBrains Mono',monospace;">${slot.start} - ${slot.end}</td>
+                  <td>
+                    <button class="deye-step-btn" style="width:18px;height:18px;" onclick="adjustTouSlot(${idx}, 'powerW', -500, 500, 12000)">−</button>
+                    <span style="margin:0 4px;">${slot.powerW}W</span>
+                    <button class="deye-step-btn" style="width:18px;height:18px;" onclick="adjustTouSlot(${idx}, 'powerW', 500, 500, 12000)">+</button>
+                  </td>
+                  <td>
+                    <button class="deye-step-btn" style="width:18px;height:18px;" onclick="adjustTouSlot(${idx}, 'battSoc', -5, 15, 100)">−</button>
+                    <span style="margin:0 4px; color:#0284c7;">${usePct ? slot.battSoc + '%' : slot.battV.toFixed(1) + 'V'}</span>
+                    <button class="deye-step-btn" style="width:18px;height:18px;" onclick="adjustTouSlot(${idx}, 'battSoc', 5, 15, 100)">+</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">🔄 System Work Mode <span class="lcd-page-badge">Page ${page + 1}/2</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('workmode', page, 2)}
+        </div>
+      `;
+    }
+    // 4. GRID SETTING SCREEN (3 PAGES)
+    function renderGridSettingScreen(page) {
+      const s = STATE.settings;
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div class="deye-param-row ${STATE.selectedParamKey === 'grid_standard_type' ? 'active-param' : ''}" onclick="selectExplanation('grid_standard_type')">
+            <span class="param-label-wrap">Grid Mode / Standard:</span>
+            <span class="deye-value-ctrl">
+              <button class="deye-step-btn" onclick="event.stopPropagation(); cycleGridStandard()">⇄</button>
+              <span class="deye-num-box" style="min-width:140px;">${s.gridStandard}</span>
+            </span>
+          </div>
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('grid_standard_type', 'Grid Frequency: 50 Hz', s.gridFreqHz === 50, "setGridFreq(50)")}
+            ${renderCheckRow('grid_standard_type', 'Grid Frequency: 60 Hz', s.gridFreqHz === 60, "setGridFreq(60)")}
+            ${renderCheckRow('grid_standard_type', 'Single Phase (230V)', s.gridType === 'Single Phase', "setGridType('Single Phase')")}
+            ${renderCheckRow('grid_standard_type', 'Three Phase (230/400V)', s.gridType === 'Three Phase', "setGridType('Three Phase')")}
+            ${renderCheckRow('grid_standard_type', 'Grid Level: 230V', s.gridLevelV === 230, "setGridLevel(230)")}
+            ${renderCheckRow('grid_standard_type', 'Grid Level: 220V', s.gridLevelV === 220, "setGridLevel(220)")}
+          </div>
+        `;
+      } else if (page === 1) {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderNumberRow('grid_voltage_freq_limits', 'Reconnection Time', s.reconnectionTimeS, 's', 'reconnectionTimeS', 10, 10, 300)}
+            ${renderNumberRow('grid_voltage_freq_limits', 'Power Factor (PF)', s.powerFactor, '', 'powerFactor', 0.05, 0.8, 1.0)}
+            ${renderNumberRow('grid_voltage_freq_limits', 'Grid V Low Limit', s.gridVLow, 'V', 'gridVLow', 2.0, 160.0, 210.0)}
+            ${renderNumberRow('grid_voltage_freq_limits', 'Grid V High Limit', s.gridVHigh, 'V', 'gridVHigh', 2.0, 240.0, 280.0)}
+            ${renderNumberRow('grid_voltage_freq_limits', 'Grid F Low Limit', s.gridFLow, 'Hz', 'gridFLow', 0.2, 45.0, 49.5)}
+            ${renderNumberRow('grid_voltage_freq_limits', 'Grid F High Limit', s.gridFHigh, 'Hz', 'gridFHigh', 0.2, 50.5, 55.0)}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('grid_protections_p3', 'FW (Freq-Watt Droop)', s.fwDroop, "toggleBoolSetting('fwDroop')")}
+            ${renderNumberRow('grid_protections_p3', 'Over Freq Start', s.overFreqStartHz, 'Hz', 'overFreqStartHz', 0.1, 50.1, 52.0)}
+            ${renderCheckRow('grid_protections_p3', 'Soft Start', s.softStart, "toggleBoolSetting('softStart')")}
+            ${renderCheckRow('grid_protections_p3', 'HVRT / LVRT Ride Through', s.hvrtLvrt, "toggleBoolSetting('hvrtLvrt')")}
+            ${renderCheckRow('grid_protections_p3', 'VW (Volt-Watt)', s.vwDroop, "toggleBoolSetting('vwDroop')")}
+            ${renderCheckRow('grid_protections_p3', 'QU (Volt-Var)', s.quVar, "toggleBoolSetting('quVar')")}
+          </div>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">🗼 Grid Setting <span class="lcd-page-badge">Page ${page + 1}/3</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('grid', page, 3)}
+        </div>
+      `;
+    }
+    // 5. GEN PORT USE SCREEN (2 PAGES)
+    function renderGenPortScreen(page) {
+      const s = STATE.settings;
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            ${renderCheckRow('gen_port_mode', 'Generator Input', s.genPortMode === 'gen_input', "setGenPortMode('gen_input')")}
+            ${renderCheckRow('gen_port_mode', 'Smart Load Output', s.genPortMode === 'smart_load', "setGenPortMode('smart_load')")}
+            ${renderCheckRow('gen_port_mode', 'Micro Inv Input', s.genPortMode === 'micro_inv', "setGenPortMode('micro_inv')")}
+          </div>
+          <div style="font-size:0.76rem; font-weight:800; color:#0369a1; margin-top:2px;">⚡ Smart Load Output Settings (خەتی دووەم بۆ سپلیت و گیزەر):</div>
+          <div class="lcd-grid-2col">
+            ${renderNumberRow('gen_smart_load_params', 'Smart Load OFF Batt', s.smartLoadOffSoc, '%', 'smartLoadOffSoc', 5, 15, 95)}
+            ${renderNumberRow('gen_smart_load_params', 'Smart Load ON Batt', s.smartLoadOnSoc, '%', 'smartLoadOnSoc', 5, 20, 100)}
+            ${renderNumberRow('gen_smart_load_params', 'Solar Power (Min PV)', s.smartLoadMinPvW, 'W', 'smartLoadMinPvW', 250, 0, 6000)}
+            ${renderCheckRow('gen_smart_load_params', 'On Grid Always On', s.smartLoadOnGridAlways, "toggleBoolSetting('smartLoadOnGridAlways')")}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div style="font-size:0.76rem; font-weight:800; color:#0369a1;">🔌 Generator Input & Micro Inv (AC Couple) Settings:</div>
+          <div class="lcd-grid-2col">
+            ${renderNumberRow('gen_input_params', 'Gen Max Run Time', s.genMaxRunTimeH, 'h', 'genMaxRunTimeH', 1.0, 1.0, 24.0)}
+            ${renderNumberRow('gen_input_params', 'Gen Down Time (Cool)', s.genDownTimeH, 'h', 'genDownTimeH', 0.5, 0.0, 12.0)}
+            ${renderNumberRow('gen_input_params', 'Micro Inv Input OFF', s.microInvOffSoc, '%', 'microInvOffSoc', 5, 50, 100)}
+            ${renderNumberRow('gen_input_params', 'Micro Inv Input ON', s.microInvOnSoc, '%', 'microInvOnSoc', 5, 30, 95)}
+            ${renderNumberRow('gen_input_params', 'AC Couple Frz High', s.acCoupleFrzHigh, 'Hz', 'acCoupleFrzHigh', 0.2, 50.5, 55.0)}
+            ${renderCheckRow('gen_input_params', 'Gen Connected To Grid', s.genToGridInput, "toggleBoolSetting('genToGridInput')")}
+          </div>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">⚡ Gen Port Use <span class="lcd-page-badge">Page ${page + 1}/2</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('genport', page, 2)}
+        </div>
+      `;
+    }
+    // 6. ADVANCED FUNCTION SCREEN (2 PAGES)
+    function renderAdvancedScreen(page) {
+      const s = STATE.settings;
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('adv_safety_bms_island', 'Signal Island Mode (N-PE)', s.signalIslandMode, "toggleBoolSetting('signalIslandMode')")}
+            ${renderCheckRow('adv_safety_bms_island', 'BMS_Err_Stop (Stop on F58)', s.bmsErrStop, "toggleBoolSetting('bmsErrStop')")}
+            ${renderCheckRow('adv_ct_meter_asymmetric', 'Ex_Meter For CT', s.exMeterForCt, "toggleBoolSetting('exMeterForCt')")}
+            ${renderNumberRow('adv_ct_meter_asymmetric', 'CT Ratio (:1)', s.ctRatio, ':1', 'ctRatio', 500, 1000, 3000)}
+            ${renderCheckRow('adv_ct_meter_asymmetric', 'Asymmetric Phase Feeding', s.asymmetricPhaseFeeding, "toggleBoolSetting('asymmetricPhaseFeeding')")}
+            ${renderCheckRow('adv_safety_bms_island', 'Solar Arc Fault Detection', s.solarArcFault, "toggleBoolSetting('solarArcFault')")}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="lcd-grid-2col">
+            ${renderCheckRow('adv_parallel_ups', 'Parallel (Multi-Inverter)', s.parallelEnabled, "toggleBoolSetting('parallelEnabled')")}
+            ${renderCheckRow('adv_parallel_ups', 'Role: Master (Uncheck=Slave)', s.parallelRole === 'Master', "toggleParallelRole()")}
+            ${renderNumberRow('adv_parallel_ups', 'Modbus SN (Parallel ID)', s.modbusSn, 'ID', 'modbusSn', 1, 1, 16)}
+            ${renderNumberRow('adv_parallel_ups', 'UPS Delay Time', s.upsDelayTimeS, 's', 'upsDelayTimeS', 1, 0, 30)}
+            ${renderCheckRow('adv_parallel_ups', 'Gen Peak-Shaving', s.genPeakShaving, "toggleBoolSetting('genPeakShaving')")}
+            ${renderNumberRow('adv_parallel_ups', 'Gen Peak Power', s.genPeakShavingW, 'W', 'genPeakShavingW', 250, 1000, 12000)}
+            ${renderCheckRow('adv_parallel_ups', 'Low Noise Mode', s.lowNoiseMode, "toggleBoolSetting('lowNoiseMode')")}
+            ${renderCheckRow('adv_parallel_ups', 'ATS (Auto Transfer)', s.atsEnabled, "toggleBoolSetting('atsEnabled')")}
+          </div>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">🛡️ Advanced Function <span class="lcd-page-badge">Page ${page + 1}/2</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('advanced', page, 2)}
+        </div>
+      `;
+    }
+    // 7. DEVICE INFO & FAULT CODES SCREEN (2 PAGES)
+    function renderDeviceInfoScreen(page) {
+      let bodyHtml = '';
+      if (page === 0) {
+        bodyHtml = `
+          <div class="lcd-grid-2col" onclick="selectExplanation('device_info_overview')">
+            <div class="deye-param-row active-param"><span class="param-label-wrap">Inverter Model:</span><span class="deye-num-box">SUN-${STATE.inverterModelKw}K-SG04LP1</span></div>
+            <div class="deye-param-row"><span class="param-label-wrap">Serial Number:</span><span class="deye-num-box">2308184092</span></div>
+            <div class="deye-param-row"><span class="param-label-wrap">MAIN Firmware:</span><span class="deye-num-box">2005-1138-1807</span></div>
+            <div class="deye-param-row"><span class="param-label-wrap">HMI Touchscreen:</span><span class="deye-num-box">0000-C362</span></div>
+            <div class="deye-param-row"><span class="param-label-wrap">DC Radiator Temp:</span><span class="deye-num-box">38.4 °C</span></div>
+            <div class="deye-param-row"><span class="param-label-wrap">AC Heat Sink Temp:</span><span class="deye-num-box">42.1 °C</span></div>
+          </div>
+          <div class="deye-param-row" style="margin-top:6px; justify-content:space-between;" onclick="changeSubPage(1)">
+            <span class="param-label-wrap">⚠️ کردنەوەی فەرهەنگی کۆدەکانی هەڵەی دێی (Fault Codes F13, F18, F29, F56, F58, W31)</span>
+            <button class="lcd-arrow-btn">بچۆ پەڕەی ٢ ▼</button>
+          </div>
+        `;
+      } else {
+        const faults = [
+          { code: 'F58', name: 'BMS Communication Fault (پچڕانی کێبڵی BMS پاتری لیتیۆم)' },
+          { code: 'F56', name: 'DC Busbar Voltage Too Low (دابەزینی شەحن یان شلبوونی پاتری)' },
+          { code: 'F18', name: 'AC Overcurrent Fault (بارزۆری لەسەر ماڵ یان شۆرت)' },
+          { code: 'F13', name: 'Working Mode Changed (گۆڕانی مۆدی کارکردن)' },
+          { code: 'F29', name: 'Parallel CANBus Fault (هەڵەی پەیوەندی Parallel)' },
+          { code: 'W31', name: 'Grid Freq/Volt Warning (ناجێگیری کارەبای گشتی/مۆلیدە)' }
+        ];
+        bodyHtml = `
+          <div style="font-size:0.76rem; font-weight:800; color:#b91c1c; margin-bottom:2px;">
+            کلیک لە هەر کۆدێک بکە بۆ تاقیکردنەوەی لەسەر شاشەکە و خوێندنەوەی چارەسەرەکەی لە پانێڵی کوردی خوارەوە:
+          </div>
+          <div class="lcd-grid-2col">
+            ${faults.map(f => `
+              <div class="deye-param-row ${STATE.telemetry.faultActive && STATE.telemetry.faultCode === f.code ? 'active-param' : ''}" onclick="simulateSpecificFault('${f.code}')">
+                <span class="param-label-wrap" style="font-size:0.75rem;"><strong style="color:#dc2626;">${f.code}:</strong> ${f.name}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+            <button class="lcd-ok-btn" onclick="clearFaultSimulation()">✓ پاککردنەوەی هەڵە و گەڕانەوە بۆ دۆخی ئاسایی (Clear Fault)</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="lcd-menu-container">
+          <div class="lcd-title-bar">
+            <div class="lcd-title-left">📟 Device Info & Fault Codes <span class="lcd-page-badge">Page ${page + 1}/2</span></div>
+            <button class="lcd-back-btn" onclick="openSetupMenu()">↩ Setup</button>
+          </div>
+          <div class="lcd-form-body">${bodyHtml}</div>
+          ${renderMenuFooter('device_info', page, 2)}
+        </div>
+      `;
+    }
+    /* ==========================================================================
+       10. MASTER LCD RENDER DISPATCHER & KURDISH PANEL UPDATER
+       ========================================================================== */
+    function renderLcdScreen() {
+      recalculateEnergyBalance();
+      const lcd = document.getElementById('lcdScreen');
+      if (!lcd) return;
+      const scr = STATE.currentScreen;
+      const pg = STATE.currentPage;
+      if (scr === 'home') {
+        lcd.innerHTML = renderHomeScreen();
+      } else if (scr.startsWith('telemetry_')) {
+        lcd.innerHTML = renderTelemetrySubScreen(scr);
+      } else if (scr === 'setup') {
+        lcd.innerHTML = renderSetupGridMenu();
+      } else if (scr === 'basic') {
+        lcd.innerHTML = renderBasicSettingScreen();
+      } else if (scr === 'battery') {
+        lcd.innerHTML = renderBatterySettingScreen(pg);
+      } else if (scr === 'workmode') {
+        lcd.innerHTML = renderWorkModeScreen(pg);
+      } else if (scr === 'grid') {
+        lcd.innerHTML = renderGridSettingScreen(pg);
+      } else if (scr === 'genport') {
+        lcd.innerHTML = renderGenPortScreen(pg);
+      } else if (scr === 'advanced') {
+        lcd.innerHTML = renderAdvancedScreen(pg);
+      } else if (scr === 'device_info') {
+        lcd.innerHTML = renderDeviceInfoScreen(pg);
+      }
+      updateQuickTabHighlight();
+      renderKurdishExplanationPanel();
+    }
+    function updateQuickTabHighlight() {
+      const tabs = document.querySelectorAll('#quickMenuTabs .q-tab');
+      tabs.forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        btn.classList.toggle('active-qtab', t === STATE.currentScreen);
+      });
+    }
+    function renderKurdishExplanationPanel() {
+      const key = STATE.selectedParamKey || 'home_overview';
+      const item = EXPLANATIONS[key] || EXPLANATIONS.home_overview;
+      const container = document.getElementById('kurdishExplanationContent');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="guide-header-card">
+          <div class="guide-title-group">
+            <div class="guide-breadcrumb">📂 شوێن لەناو ئینڤێرتەر: ${item.menu}</div>
+            <div class="guide-main-title">
+              <span>${item.ku}</span>
+              <span class="guide-en-tag">${item.en}</span>
+            </div>
+          </div>
+          <div class="guide-meta-badges">
+            <div class="meta-pill">بڕی ستاندارد: <strong>${item.defaultVal}</strong></div>
+            <div class="meta-pill">مەودا: <strong>${item.rangeVal}</strong></div>
+          </div>
+        </div>
+        <div class="guide-sections-grid">
+          <div class="guide-box">
+            <div class="guide-box-title">🎯 بۆچی بەکاردێت و ئەرکی چییە؟</div>
+            <div class="guide-box-text">${item.purpose}</div>
+          </div>
+          <div class="guide-box">
+            <div class="guide-box-title">🔢 حاڵەتەکان و بژاردەکان (بە ژمارە ١، ٢، ٣...):</div>
+            <ol class="numbered-options-list">
+              ${item.options.map((opt, idx) => `
+                <li class="numbered-option-item">
+                  <span class="num-badge">${idx + 1}</span>
+                  <span>${opt}</span>
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+          <div class="installer-tip-box">
+            <div class="guide-box-title">💡 ئامۆژگاری زێڕینی ئەندازیاری (بۆ عێراق و هەرێمی کوردستان):</div>
+            <div class="guide-box-text">${item.tip}</div>
+          </div>
+        </div>
+      `;
+      // Render parameter chips for the current screen
+      const mapKey = `${STATE.currentScreen}_${STATE.currentPage}`;
+      const keysForScreen = SCREEN_PARAM_KEYS[mapKey] || SCREEN_PARAM_KEYS['home_0'];
+      const chipsWrap = document.getElementById('currentScreenParamChips');
+      if (chipsWrap) {
+        chipsWrap.innerHTML = keysForScreen.map(k => {
+          const exp = EXPLANATIONS[k];
+          if (!exp) return '';
+          return `
+            <button class="param-chip ${STATE.selectedParamKey === k ? 'active-chip' : ''}" onclick="selectExplanation('${k}')">
+              ${exp.en.split('/')[0].trim()} — ${exp.ku.slice(0, 32)}${exp.ku.length > 32 ? '...' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+    /* ==========================================================================
+       11. INTERACTIVE HANDLERS, HARDWARE BUTTONS & SEARCH ENGINE
+       ========================================================================== */
+    function selectExplanation(expKey) {
+      playDeyeBeep(2350, 35);
+      if (EXPLANATIONS[expKey]) {
+        STATE.selectedParamKey = expKey;
+        renderKurdishExplanationPanel();
+      }
+    }
+    function goHomeScreen() {
+      playDeyeBeep(2400, 45);
+      STATE.currentScreen = 'home';
+      STATE.currentPage = 0;
+      STATE.selectedParamKey = 'home_overview';
+      renderLcdScreen();
+    }
+    function openSetupMenu() {
+      playDeyeBeep(2500, 50);
+      STATE.currentScreen = 'setup';
+      STATE.currentPage = 0;
+      STATE.selectedParamKey = 'setup_overview';
+      renderLcdScreen();
+    }
+    function openTelemetryDetail(type) {
+      playDeyeBeep(2450, 45);
+      STATE.currentScreen = type;
+      STATE.currentPage = 0;
+      STATE.selectedParamKey = type;
+      renderLcdScreen();
+    }
+    function openMenuScreen(screenName, pageIdx = 0, defaultExpKey = null) {
+      playDeyeBeep(2550, 45);
+      STATE.currentScreen = screenName;
+      STATE.currentPage = pageIdx;
+      const mapKey = `${screenName}_${pageIdx}`;
+      const firstKey = defaultExpKey || (SCREEN_PARAM_KEYS[mapKey] && SCREEN_PARAM_KEYS[mapKey][0]) || 'setup_overview';
+      STATE.selectedParamKey = firstKey;
+      renderLcdScreen();
+    }
+    function changeSubPage(delta) {
+      playDeyeBeep(2300, 40);
+      const maxPagesMap = {
+        basic: 1,
+        battery: 3,
+        workmode: 2,
+        grid: 3,
+        genport: 2,
+        advanced: 2,
+        device_info: 2
+      };
+      const total = maxPagesMap[STATE.currentScreen] || 1;
+      const next = Math.max(0, Math.min(total - 1, STATE.currentPage + delta));
+      if (next !== STATE.currentPage) {
+        STATE.currentPage = next;
+        const mapKey = `${STATE.currentScreen}_${next}`;
+        if (SCREEN_PARAM_KEYS[mapKey] && SCREEN_PARAM_KEYS[mapKey][0]) {
+          STATE.selectedParamKey = SCREEN_PARAM_KEYS[mapKey][0];
+        }
+        renderLcdScreen();
+      }
+    }
+    // Setting Mutators
+    function checkLockGuard() {
+      if (STATE.settings.lockOutChanges) {
+        alert('🔒 ڕێکخستنەکان قفڵ کراون (Lock Out All Changes چالاکە بە پاسۆردی 7777). بۆ دەستکاری، لە Basic Setting قفڵەکە لابەرە!');
+        return true;
+      }
+      return false;
+    }
+    function toggleBoolSetting(prop) {
+      if (prop !== 'lockOutChanges' && checkLockGuard()) return;
+      STATE.settings[prop] = !STATE.settings[prop];
+      renderLcdScreen();
+    }
+    function adjustSettingValue(prop, delta, min, max, expKey) {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2600, 30);
+      if (expKey) STATE.selectedParamKey = expKey;
+      const cur = Number(STATE.settings[prop]) || 0;
+      const next = Math.min(max, Math.max(min, +(cur + delta).toFixed(2)));
+      STATE.settings[prop] = next;
+      renderLcdScreen();
+    }
+    function setBattMode(mode) {
+      if (checkLockGuard()) return;
+      STATE.settings.battControlMode = mode;
+      renderLcdScreen();
+    }
+    function cycleLithiumProtocol(dir) {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2600, 35);
+      const codes = ['00', '01', '12', '16', '19'];
+      const idx = codes.indexOf(STATE.settings.lithiumMode);
+      const nextIdx = (idx + dir + codes.length) % codes.length;
+      STATE.settings.lithiumMode = codes[nextIdx];
+      renderLcdScreen();
+    }
+    function setWorkMode(mode) {
+      if (checkLockGuard()) return;
+      STATE.settings.workMode = mode;
+      renderLcdScreen();
+    }
+    function setEnergyPattern(pat) {
+      if (checkLockGuard()) return;
+      STATE.settings.energyPattern = pat;
+      renderLcdScreen();
+    }
+    function toggleTouDay(day) {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2500, 30);
+      STATE.settings.touDays[day] = !STATE.settings.touDays[day];
+      renderLcdScreen();
+    }
+    function toggleTouSlotCheck(slotIdx, field) {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2500, 30);
+      STATE.settings.touSlots[slotIdx][field] = !STATE.settings.touSlots[slotIdx][field];
+      renderLcdScreen();
+    }
+    function adjustTouSlot(slotIdx, field, delta, min, max) {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2600, 30);
+      const slot = STATE.settings.touSlots[slotIdx];
+      slot[field] = Math.min(max, Math.max(min, slot[field] + delta));
+      renderLcdScreen();
+    }
+    function cycleGridStandard() {
+      if (checkLockGuard()) return;
+      playDeyeBeep(2500, 35);
+      const standards = ['General Standard', 'VDE4105 (Europe)', 'EN50549', 'G99 / G98 (UK)', 'UL1741 & IEEE1547', 'NRS097'];
+      const idx = standards.indexOf(STATE.settings.gridStandard);
+      STATE.settings.gridStandard = standards[(idx + 1) % standards.length];
+      renderLcdScreen();
+    }
+    function setGridFreq(hz) {
+      if (checkLockGuard()) return;
+      STATE.settings.gridFreqHz = hz;
+      renderLcdScreen();
+    }
+    function setGridType(t) {
+      if (checkLockGuard()) return;
+      STATE.settings.gridType = t;
+      renderLcdScreen();
+    }
+    function setGridLevel(v) {
+      if (checkLockGuard()) return;
+      STATE.settings.gridLevelV = v;
+      renderLcdScreen();
+    }
+    function setGenPortMode(m) {
+      if (checkLockGuard()) return;
+      STATE.settings.genPortMode = m;
+      renderLcdScreen();
+    }
+    function toggleParallelRole() {
+      if (checkLockGuard()) return;
+      STATE.settings.parallelRole = STATE.settings.parallelRole === 'Master' ? 'Slave' : 'Master';
+      renderLcdScreen();
+    }
+    function triggerFactoryResetDemo() {
+      STATE.selectedParamKey = 'basic_factory_reset';
+      renderKurdishExplanationPanel();
+      const pass = prompt('بۆ گەڕاندنەوەی ڕێکخستنی کارگە (Factory Reset)، پاسۆردی فەرمی دێی بنووسە (9999):', '9999');
+      if (pass === '9999') {
+        STATE.settings.factoryReset = true;
+        setTimeout(() => {
+          STATE.settings.factoryReset = false;
+          renderLcdScreen();
+        }, 600);
+      }
+    }
+    // Live Simulation Controls (Outside Bezel)
+    function setGridConnection(connected) {
+      playDeyeBeep(2400, 45);
+      STATE.telemetry.isGridConnected = connected;
+      document.getElementById('btnSimOffGrid').classList.toggle('active-offgrid', !connected);
+      document.getElementById('btnSimOnGrid').classList.toggle('active-ongrid', connected);
+      STATE.selectedParamKey = connected ? 'led_ac' : 'home_overview';
+      renderLcdScreen();
+    }
+    function setSolarPreset(kw) {
+      playDeyeBeep(2500, 40);
+      STATE.telemetry.pvKw = kw;
+      renderLcdScreen();
+    }
+    function setLoadPreset(kw) {
+      playDeyeBeep(2500, 40);
+      STATE.telemetry.loadKw = kw;
+      renderLcdScreen();
+    }
+    function changeInverterModel(val) {
+      playDeyeBeep(2500, 45);
+      STATE.inverterModelKw = parseFloat(val) || 6.0;
+      renderLcdScreen();
+    }
+    function toggleFaultSimulation() {
+      playDeyeBeep(1800, 90);
+      STATE.telemetry.faultActive = !STATE.telemetry.faultActive;
+      const btn = document.getElementById('btnSimFault');
+      if (STATE.telemetry.faultActive) {
+        btn.classList.add('active-fault');
+        btn.textContent = `🚨 ئەلارمی چالاک: ${STATE.telemetry.faultCode} (کلیک بکە بۆ لابردن)`;
+        STATE.selectedParamKey = 'fault_codes_guide';
+      } else {
+        btn.classList.remove('active-fault');
+        btn.textContent = 'ئاسایی (Normal) / تاقیکردنەوەی F58';
+        STATE.selectedParamKey = 'led_normal';
+      }
+      renderLcdScreen();
+    }
+    function simulateSpecificFault(code) {
+      playDeyeBeep(1750, 90);
+      STATE.telemetry.faultCode = code;
+      STATE.telemetry.faultActive = true;
+      const btn = document.getElementById('btnSimFault');
+      btn.classList.add('active-fault');
+      btn.textContent = `🚨 ئەلارمی چالاک: ${code} (کلیک بکە بۆ لابردن)`;
+      STATE.selectedParamKey = 'fault_codes_guide';
+      renderLcdScreen();
+    }
+    function clearFaultSimulation() {
+      playDeyeBeep(2650, 50);
+      STATE.telemetry.faultActive = false;
+      const btn = document.getElementById('btnSimFault');
+      btn.classList.remove('active-fault');
+      btn.textContent = 'ئاسایی (Normal) / تاقیکردنەوەی F58';
+      renderLcdScreen();
+    }
+    // 1-Click Standard Kurdistan & Iraq Lithium + Zero Export + Smart Load Preset
+    function applyKurdistanLithiumPreset() {
+      playDeyeBeep(2750, 70);
+      const s = STATE.settings;
+      s.lockOutChanges = false;
+      s.battControlMode = 'lithium';
+      s.lithiumMode = '00';
+      s.battCapacityAh = 200;
+      s.maxChargeA = 100;
+      s.maxDischargeA = 120;
+      s.activateBattery = true;
+      s.gridCharge = true;
+      s.gridChargeStartSoc = 30;
+      s.gridChargeA = 40;
+      s.shutdownSoc = 15;
+      s.lowBattSoc = 25;
+      s.restartSoc = 40;
+      s.workMode = 'zero_export_ct';
+      s.solarSell = false;
+      s.zeroExportPowerW = 20;
+      s.energyPattern = 'batt_first';
+      s.timeOfUseEnabled = true;
+      s.gridStandard = 'General Standard';
+      s.gridFreqHz = 50;
+      s.gridVLow = 175.0;
+      s.gridVHigh = 265.0;
+      s.gridFLow = 47.0;
+      s.gridFHigh = 52.5;
+      s.genPortMode = 'smart_load';
+      s.smartLoadOffSoc = 50;
+      s.smartLoadOnSoc = 80;
+      s.smartLoadMinPvW = 500;
+      s.smartLoadOnGridAlways = true;
+      s.signalIslandMode = true;
+      s.bmsErrStop = true;
+      s.ctRatio = 2000;
+      s.parallelEnabled = false;
+      openMenuScreen('battery', 0, 'batt_control_mode');
+    }
+    // 4 Physical Hardware Membrane Buttons (UP, DOWN, ESC, ENTER)
+    function handleHardwareButton(action) {
+      const btnMap = { UP: 'hwBtnUp', DOWN: 'hwBtnDown', ESC: 'hwBtnEsc', ENTER: 'hwBtnEnter' };
+      const btnEl = document.getElementById(btnMap[action]);
+      if (btnEl) {
+        btnEl.classList.add('pressed');
+        setTimeout(() => btnEl.classList.remove('pressed'), 130);
+      }
+      if (action === 'ESC') {
+        if (STATE.currentScreen === 'home') {
+          selectExplanation('deye_hardware_overview');
+        } else if (STATE.currentScreen === 'setup' || STATE.currentScreen.startsWith('telemetry_')) {
+          goHomeScreen();
+        } else {
+          openSetupMenu();
+        }
+        return;
+      }
+      if (action === 'ENTER') {
+        if (STATE.currentScreen === 'home') {
+          openSetupMenu();
+        } else if (STATE.currentScreen === 'setup') {
+          openMenuScreen('basic', 0);
+        } else {
+          playDeyeBeep(2800, 60);
+          openSetupMenu();
+        }
+        return;
+      }
+      if (action === 'UP' || action === 'DOWN') {
+        const delta = action === 'UP' ? -1 : 1;
+        const maxPagesMap = { battery: 3, workmode: 2, grid: 3, genport: 2, advanced: 2, device_info: 2 };
+        if (maxPagesMap[STATE.currentScreen]) {
+          changeSubPage(delta);
+        } else {
+          // Cycle explanation chips on current screen
+          const mapKey = `${STATE.currentScreen}_${STATE.currentPage}`;
+          const list = SCREEN_PARAM_KEYS[mapKey] || SCREEN_PARAM_KEYS['home_0'];
+          const idx = list.indexOf(STATE.selectedParamKey);
+          const nextIdx = (idx + delta + list.length) % list.length;
+          selectExplanation(list[nextIdx]);
+        }
+      }
+    }
+    // Keyboard Support (ArrowUp, ArrowDown, Escape, Enter)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.id === 'paramSearchInput') return;
+      if (e.key === 'ArrowUp') { e.preventDefault(); handleHardwareButton('UP'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); handleHardwareButton('DOWN'); }
+      else if (e.key === 'Escape') { e.preventDefault(); handleHardwareButton('ESC'); }
+      else if (e.key === 'Enter') { e.preventDefault(); handleHardwareButton('ENTER'); }
+    });
+    // Bilingual Search Engine (Kurdish + English)
+    function handleSearchInput(query) {
+      const dropdown = document.getElementById('searchResultsDropdown');
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.remove('open');
+        dropdown.innerHTML = '';
+        return;
+      }
+      const matches = Object.entries(EXPLANATIONS).filter(([k, item]) => {
+        const haystack = `${item.en} ${item.ku} ${item.menu} ${item.purpose} ${item.options.join(' ')} ${item.tip}`.toLowerCase();
+        return haystack.includes(q);
+      });
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="search-result-item"><span class="sr-title">هیچ ئەنجامێک نەدۆزرایەوە بۆ "${query}"</span></div>`;
+        dropdown.classList.add('open');
+        return;
+      }
+      dropdown.innerHTML = matches.map(([key, item]) => `
+        <div class="search-result-item" onclick="jumpToSearchResult('${key}')">
+          <div>
+            <div class="sr-title">${item.en}</div>
+            <div style="font-size:0.82rem; color:#cbd5e1;">${item.ku}</div>
+          </div>
+          <span class="sr-menu-badge">${item.menu}</span>
+        </div>
+      `).join('');
+      dropdown.classList.add('open');
+    }
+    function jumpToSearchResult(expKey) {
+      const dropdown = document.getElementById('searchResultsDropdown');
+      dropdown.classList.remove('open');
+      const item = EXPLANATIONS[expKey];
+      if (!item) return;
+      STATE.currentScreen = item.screen || 'home';
+      STATE.currentPage = item.page || 0;
+      STATE.selectedParamKey = expKey;
+      playDeyeBeep(2650, 50);
+      renderLcdScreen();
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.search-input-wrap');
+      const dropdown = document.getElementById('searchResultsDropdown');
+      if (wrap && dropdown && !wrap.contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+    // Live Clock Ticker on Home Screen
+    setInterval(() => {
+      const clk = document.getElementById('homeClockText');
+      if (clk && STATE.currentScreen === 'home') {
+        clk.textContent = formatDeyeClockString();
+      }
+    }, 1000);
+    // Initialize Simulator on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLcdScreen();
+    });
+  </script>
+
+  <!-- دوگمەی گەڕانەوە بۆ سەرەکی (Back to Hub — iOS Standalone PWA Safe) -->
+  <style>
+    .hub-back-fab {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      right: 16px;
+      z-index: 99999;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .hub-back-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.36);
+    }
+    .hub-back-fab:active {
+      transform: scale(0.95);
+    }
+  </style>
+  <a class="hub-back-fab" href="index.html?back=1" dir="rtl" aria-label="گەڕانەوە بۆ سەرەکی">
+    <span>↩</span>
+    <span>گەڕانەوە بۆ سەرەکی</span>
+  </a>
+</body>
+</html>

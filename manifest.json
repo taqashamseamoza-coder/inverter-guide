@@ -1,0 +1,62 @@
+﻿{
+  "name": "ڕێبەری ئینڤێرتەرەکان — شاشە و ڕێکخستنەکان",
+  "short_name": "ئینڤێرتەرەکان",
+  "description": "ناوەندی فێرکاری و سیمولەیتەری ڕاستەقینەی شاشە و ڕێکخستنی ئینڤێرتەرە خۆرییەکان (Deye, TTNergy MAX11KBN, Off-Grid V1.1) بە کوردی سۆرانی",
+  "lang": "ckb",
+  "dir": "rtl",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f4f9ff",
+  "theme_color": "#e6f2ff",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Deye Hybrid",
+      "short_name": "Deye",
+      "url": "./deye.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "TTNergy MAX11KBN",
+      "short_name": "TTNergy",
+      "url": "./ttnergy.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Off-Grid V1.1",
+      "short_name": "Off-Grid",
+      "url": "./offgrid.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

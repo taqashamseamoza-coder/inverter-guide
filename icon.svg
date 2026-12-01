@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="30%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8f3ff"/>
+    </linearGradient>
+    <linearGradient id="lcdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2340"/>
+      <stop offset="100%" stop-color="#071324"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#033b5c" flood-opacity="0.35"/>
+    </filter>
+    <filter id="lcdGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed App Icon Background (iOS applies squircle mask automatically) -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" fill="url(#topGlow)"/>
+
+  <!-- Decorative subtle solar halo -->
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+
+  <!-- Modern Solar Inverter Body -->
+  <g filter="url(#softShadow)">
+    <rect x="108" y="68" width="296" height="376" rx="46" fill="url(#bodyGrad)"/>
+    <rect x="111" y="71" width="290" height="370" rx="43" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.9"/>
+  </g>
+
+  <!-- Top Brand Accent Line & 3 Status LEDs -->
+  <rect x="218" y="96" width="76" height="10" rx="5" fill="#0284c7" fill-opacity="0.22"/>
+  <circle cx="176" cy="134" r="10" fill="#22c55e"/>
+  <circle cx="176" cy="134" r="15" fill="#22c55e" fill-opacity="0.22"/>
+  <circle cx="256" cy="134" r="10" fill="#0ea5e9"/>
+  <circle cx="256" cy="134" r="15" fill="#0ea5e9" fill-opacity="0.22"/>
+  <circle cx="336" cy="134" r="10" fill="#cbd5e1"/>
+
+  <!-- Glowing Recessed LCD Screen -->
+  <rect x="144" y="164" width="224" height="148" rx="22" fill="#bae6fd" fill-opacity="0.45"/>
+  <rect x="150" y="170" width="212" height="136" rx="18" fill="url(#lcdGrad)"/>
+  <rect x="150" y="170" width="212" height="136" rx="18" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2.5"/>
+
+  <!-- LCD Glow Content: Bolt + 230V Readout + Power Arc -->
+  <g filter="url(#lcdGlow)">
+    <path d="M225 194 L196 240 H220 L212 276 L248 227 H223 L225 194 Z" fill="url(#boltGrad)"/>
+    <text x="302" y="246" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="800" fill="#e0f2fe" text-anchor="middle">230V</text>
+    <rect x="260" y="264" width="84" height="8" rx="4" fill="#1e3a5f"/>
+    <rect x="260" y="264" width="62" height="8" rx="4" fill="#22c55e"/>
+  </g>
+
+  <!-- 4 Touch Membrane Control Buttons -->
+  <rect x="156" y="336" width="42" height="28" rx="9" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <rect x="210" y="336" width="42" height="28" rx="9" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <rect x="260" y="336" width="42" height="28" rx="9" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <rect x="314" y="336" width="42" height="28" rx="9" fill="#0284c7"/>
+  <path d="M328 350 L333 355 L343 345" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom Ventilation Louvers -->
+  <rect x="172" y="392" width="168" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="196" y="410" width="120" height="8" rx="4" fill="#cbd5e1"/>
+</svg>
